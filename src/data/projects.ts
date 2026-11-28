@@ -1,18 +1,29 @@
-import { Link } from "react-router-dom";
-import fancallImg from "@/assets/project-fancall.jpg";
-import bawabatImg from "@/assets/project-bawabat.jpg";
-import challengeImg from "@/assets/project-challenge.jpg";
+// Single source of truth for the Play Store projects shown in the portfolio.
+// Content is taken verbatim from the original site (Google Play listings).
 
-export const projects = [
+export interface Project {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  image: string;
+  featured: boolean;
+  accent: string;
+  tags: string[];
+  screenshots: string[];
+  storeUrl: string;
+  longDescription: string;
+}
+
+export const projects: Project[] = [
   {
     id: "com.fancall.fancallapp",
     title: "Fancall: Connect with Creators",
     subtitle: "★ New • 100,000+ Downloads",
-    description: "Talk to content creators via audio &amp; video calls. For fans, creators &amp; brands.",
+    description: "Talk to content creators via audio & video calls. For fans, creators & brands.",
     image: "https://play-lh.googleusercontent.com/beh04kXqT-3ATUeSYIYWW058wZD1qI38s1bO37T_okH7suL5uMnYCWwLRQCmE6RW5Q",
     featured: true,
-    accentColor: "text-blue-accent",
-    accentBg: "bg-blue-accent",
+    accent: "#60a5fa",
     tags: ["Kotlin", "Agora", "Socket.IO", "Firebase", "Meta", "MSG91"],
     screenshots: ["https://play-lh.googleusercontent.com/FmAAERf6hJskT3sMiJhP2oSCsSda1DAjsdCMnuw7WpCnRQ28nXHHV-frRHWJuenqB-OsuYrXeOyyTYWxKhuBhg","https://play-lh.googleusercontent.com/AjeT7NNIYDM5xTOBvxTTe3VRhkEJuAMsBn88ZIlvRvzlHWS-XYz4qAJOFNR1aL6hBYiJeqCn8OaLXRj4IlzU0w","https://play-lh.googleusercontent.com/bPyOouf3m7JZwfFX8CfmIFUy-qg3F0S-GCgwDaSkXjqUEcHbRYej79dPjlpFlEFJ_hugWblL-hYHAy6_OIFgvg","https://play-lh.googleusercontent.com/gNX60_FxUtrr8DdfQaizULv34lhFnTx-6gX5DPlQ6f19juUOssTS6sHwQQioX2yZ20xjE0EUWyH_Pfd2QaHIYw","https://play-lh.googleusercontent.com/LrihGkVUerLGAUmvxaZL_ZcrnnAGP6XRfgzyxrS9IzmBaGWi9kgCJPzJyDJx_tDSAcJj6FmXwGT0lclKYL3cjQ","https://play-lh.googleusercontent.com/OLPJf64SbtbsHWaPonEjHdrijei8tOZuAvFtfTtnomCo5B8Of_fmnweJYz1X1OgUcSiLmONlHQv7mEyn5YUG","https://play-lh.googleusercontent.com/lR08slH6-VMG-iu839ZtlZr8UpCGNCea0xSefVgz5fTZdN44TtwM7ctpIVY_tRPsiubjvB-LwjYzAhuVUzG2"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.fancall.fancallapp&hl=en&gl=us",
@@ -25,8 +36,7 @@ export const projects = [
     description: "Manage your automotive experience all in the palm of your hand with SAMACO App.",
     image: "https://play-lh.googleusercontent.com/jVmJw1xI2zTlygyu5uY4kjoYijKAmBy_nql5FCMa6lmb-3s83y8Z83RXuv1j8DXJ",
     featured: true,
-    accentColor: "text-red-accent",
-    accentBg: "bg-red-accent",
+    accent: "#f87171",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/iD5VZDWXnyDJNcUTYp6TSIu7vc51MNPanYAqHpLA_8boSQ0Qc1yvHJXq2wf25Y9LKg","https://play-lh.googleusercontent.com/SGK1PiufRA96tSTz2QDtr6MTINVcDT9vfiai0Ve9f1cSe6OEccFR8Sd5AjfG8qJwuz0","https://play-lh.googleusercontent.com/F1cxLjUu6nLT_OSS-BCDuL--QrinTtheE6DUBv9cx2rlhjs3jrPt38DONM5M-Uhi_yY","https://play-lh.googleusercontent.com/qnpz1gA2GtGVZZEQNwbnYHVAHntUtoKP95AM9c6glwIq28V59fdbWUyq7Yzmng8z0GXn","https://play-lh.googleusercontent.com/nvh29Z7DxM2ur5173FVs4vjKOzOLdiT9R9otIUj0H1ut-aWgIu7FNapqaHwD7hLNmrM","https://play-lh.googleusercontent.com/wY9P50d04uc6yoyLm1Wsm3puM_IZSLUTJSX5SnB6JKfqSBLkF4__tVTqRvvZc-nVM8M","https://play-lh.googleusercontent.com/S92sYrjD7A0lv8Yhb3huGWIbGxd0Tgeh1EkCIGOshT0OG0w4qJUD_M0NgoLHptHb1A","https://play-lh.googleusercontent.com/L-XeTYmgItIAr126W4ICK4C5HTlA93BWIg0LeYHHo7TM5-gbvUjvy4biOMCArG2XYyo","https://play-lh.googleusercontent.com/hZcAa-nEX0gh5Y8DsKbLr0RtZi4WIGZidrePKMoWr9qs9emBYt-3NeF10CPVKXDxmDR6","https://play-lh.googleusercontent.com/WmBcJOsrjQ8WTBMs_rvlXYqvDzIKzCC0KV6CLAm-Na-IKYnjlPm0C8bgMPb3pQIdOg"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.samaco&hl=en&gl=us",
@@ -39,8 +49,7 @@ export const projects = [
     description: "PAC Automotive App- Your Gateway to Excellence in Automotive Services!",
     image: "https://play-lh.googleusercontent.com/lVdKnKq572OvOUHZL00oYQc_gJnzH4-NN9PQvRSsmiR3zeXrbtdpTrg-LNlY4db4Yw",
     featured: true,
-    accentColor: "text-yellow-accent",
-    accentBg: "bg-yellow-accent",
+    accent: "#fbbf24",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/BawyL1GcxMH_RiKuhkJ8bill1mg6hR5P0HDG9UOFVdGsqfNKgJfcF8WnO-L0w2T7g9sP","https://play-lh.googleusercontent.com/OeZf4o7sgZ5zydUghDg7oD0wuU9PRKgnODzmxlpbxwT5wUHgESq_v7BJzgO8VIz1vw","https://play-lh.googleusercontent.com/rz3oLqxh_wsB-yhqc-19FONHlwtmbism-3EYoKSCX98bk8kd7TMeM6ElIiCgQR13MHTR","https://play-lh.googleusercontent.com/ppabxZu8VewWzkNSpi3mrCltL7O19qXTsUaASR7-1ga3V7YK8iiHuP10ZDp1cc3REXU","https://play-lh.googleusercontent.com/W-o4bDSOnzOfSyJVjuSCK53597yydn-woIEeorvPQJiHJFzxcZpV_YrDLX7HKgyOhg","https://play-lh.googleusercontent.com/ywlrAStYlrHN15iIcw5jmXSC_Nm9N4yUIAqp4qW2kgODK8k_2VacoqOxgKgbHCnc-OU","https://play-lh.googleusercontent.com/RGJQ2iPlJqKOuwWG7o7z88OigrNZF5Ja4NptomaKwhBkHjeFlBDpnQhPP82x357sIgT7","https://play-lh.googleusercontent.com/VGZ6zWTJq3cRoo-NCN1Y6ACn5xAkl9EZ9koX2bQ-bXHwhKRXbrZJpgIami_SCNOvNe0","https://play-lh.googleusercontent.com/zHJ4WqcqsnIyfk-eaChul8zsgGKUbx8IQD5dscyUyVBK3-akCXh49j4Ot4uO0Nc4cEI","https://play-lh.googleusercontent.com/F4behCu-m8cEGe2Rrcudhra_KexJoGUtgWJKwStflM9Mh-sSMmnQagphrHX9-ZtGxw"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.pac&hl=en&gl=us",
@@ -53,8 +62,7 @@ export const projects = [
     description: "Discover the ultimate driving experience with the BMW Egypt App!",
     image: "https://play-lh.googleusercontent.com/JID4EVV4UNNYuno-nN7GaKvX894pEQXPVeBHKQgXEcPQhqRqRIsggKOGja8QpFIGkTE",
     featured: false,
-    accentColor: "text-purple-accent",
-    accentBg: "bg-purple-accent",
+    accent: "#a78bfa",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/sVvzO1OcftuaHcLLJcLJDNr6Uquc-xWqXlwL7zwaeZhLzk8Jytbh7ql0EdJ49_8jhQ","https://play-lh.googleusercontent.com/CvEUtVRuDyfdhegGkOOW9gvzcRt00rqxS91k4okM05XoDeMne_rvb73sp_CZSM0oXA4","https://play-lh.googleusercontent.com/-uGqBEhgaDx_o1T30O720DvXVEUKDrCScjJWGxH7ywvhnBCcQfN7bd6wK2Bh6SQGZQOq","https://play-lh.googleusercontent.com/ESzA2AwSjwsR5lSRgWNAVgJ5OwV4rQvMCMT8bchN5ZlbDokqcKwU-sVNKuCnxaEywQ","https://play-lh.googleusercontent.com/ZJNMBiG1haWJnBNnzEU2qw-IfG9w2eG1Q8Rz8mzzKdA3973sWGrsHZM8xReq4OvaFzE"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.bmwegyptapp&hl=en&gl=us",
@@ -67,8 +75,7 @@ export const projects = [
     description: "Alesayi Motors app, you can personalize your automotive experience from anywhere",
     image: "https://play-lh.googleusercontent.com/jqCR2q_qXkd5_yYPOjsRNmdkoqFtiiD6pwafwpIWlK1kE9TPJkyWx_uFOq9NIJ6jEw",
     featured: false,
-    accentColor: "text-emerald-accent",
-    accentBg: "bg-emerald-accent",
+    accent: "#34d399",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/OteHY81-lSf4s7vp20vVcoi4ME-VIdzITw2TEAvkdDqyrlRMM7QLTPhviWDavL7PONb8","https://play-lh.googleusercontent.com/36o-0TE1tivFIWPtVS6G0d_VHIJkSCHM93DYxMJZVgZem2DvlsSoKP0iO_ldYql7eIc","https://play-lh.googleusercontent.com/vL59dYoST9Eo-fPvijwVGXtelvZmlQlw5C0rqKMRaIBsKS9ILNF7Tg3zeBHpC0gIgAo7","https://play-lh.googleusercontent.com/93cHGBQ4n4PhrDtUEZUo8XHitdR1taG9XdhOvPI_xEX7iW0d56ZFqua2Vvv9gBtAUy0","https://play-lh.googleusercontent.com/zDLo1A7vKHXRZT1HxBaxqPq9q0ivPheHmydGHhtd2iE4nG0jszX3SC6uzIb-GbpfYvI","https://play-lh.googleusercontent.com/a0djVorAVPnKbdsGEBYt4yr4Wc8A83_LC4hpF7B1nyFwh1_fa-UZ1wjcSlfEdXEU0xOk","https://play-lh.googleusercontent.com/FTPy73xToCuWKeeKtPEubtFYujqxhnVvbtWz3cGGSaih3TyAufateAYFkgBFCaFCRX0","https://play-lh.googleusercontent.com/UU9QsbWbe5F3FSR7ssuwGheXT4e0X6BkhcgoS7Kie0f588Xay_jlLq3iMLSsGacVuHDT"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.alesayiapp&hl=en&gl=us",
@@ -81,8 +88,7 @@ export const projects = [
     description: "Almana Automotive App is a solution to simplify and ease the world of automotive",
     image: "https://play-lh.googleusercontent.com/R8UuT2q5e46JMZior8vvL_oSxZqnZOgvxhG6py1OUfPODsmP5iwk9W5q57hgdLq_p0LNDTglFd6OR3XjeYubWw",
     featured: false,
-    accentColor: "text-pink-accent",
-    accentBg: "bg-pink-accent",
+    accent: "#f472b6",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/m5YIjskVsudX7QqbN7QQFekr_4TdNoOwKcBzUxzkFhDlVtZD78TZc_CS0YLGZHnMJhoWXGQ1zpOivlYJHh_j","https://play-lh.googleusercontent.com/85CtNxcYg028Omd1qxPr9IrF1ZxQdAxu2gxRzSleuv7Otmucx9khS3lkiMes4UHqhpJF6OIj5iBhPV6I33gw5sg","https://play-lh.googleusercontent.com/3T548b25nGxbp7Odojl-INyoADEoAnL_j1mjzxWR_JDS2CInHmlh8zxT1WHq7Gx6NgnkGp7Tu6Vy71hS928L","https://play-lh.googleusercontent.com/3_gc1BLJsCl1UNdKVotYxuRTQ70Z6CvGpDBOwcnd0oUQDPYkrzJeiZSq6BVXj0w_67XJU8ZF0KOkUa7-43-Y","https://play-lh.googleusercontent.com/jzv44-ghUAXxo8OwBy8xT6bMeLSYg3hW7sLxuH9LG8SnaVmfxTecus--f5tDsYe-_0ul-w3McFofyZTkrBpv","https://play-lh.googleusercontent.com/BP-doQinFBR7Xa8u8INsWmF34QUfup6ikB7txU7dyDiAJItW_3rPRGjX9V_yj0fBX4-XSwy_FYU3zZPsSHbQ","https://play-lh.googleusercontent.com/m5YIjskVsudX7QqbN7QQFekr_4TdNoOwKcBzUxzkFhDlVtZD78TZc_CS0YLGZHnMJhoWXGQ1zpOivlYJHh_j","https://play-lh.googleusercontent.com/85CtNxcYg028Omd1qxPr9IrF1ZxQdAxu2gxRzSleuv7Otmucx9khS3lkiMes4UHqhpJF6OIj5iBhPV6I33gw5sg","https://play-lh.googleusercontent.com/3T548b25nGxbp7Odojl-INyoADEoAnL_j1mjzxWR_JDS2CInHmlh8zxT1WHq7Gx6NgnkGp7Tu6Vy71hS928L","https://play-lh.googleusercontent.com/3_gc1BLJsCl1UNdKVotYxuRTQ70Z6CvGpDBOwcnd0oUQDPYkrzJeiZSq6BVXj0w_67XJU8ZF0KOkUa7-43-Y","https://play-lh.googleusercontent.com/jzv44-ghUAXxo8OwBy8xT6bMeLSYg3hW7sLxuH9LG8SnaVmfxTecus--f5tDsYe-_0ul-w3McFofyZTkrBpv","https://play-lh.googleusercontent.com/BP-doQinFBR7Xa8u8INsWmF34QUfup6ikB7txU7dyDiAJItW_3rPRGjX9V_yj0fBX4-XSwy_FYU3zZPsSHbQ","https://play-lh.googleusercontent.com/m5YIjskVsudX7QqbN7QQFekr_4TdNoOwKcBzUxzkFhDlVtZD78TZc_CS0YLGZHnMJhoWXGQ1zpOivlYJHh_j","https://play-lh.googleusercontent.com/85CtNxcYg028Omd1qxPr9IrF1ZxQdAxu2gxRzSleuv7Otmucx9khS3lkiMes4UHqhpJF6OIj5iBhPV6I33gw5sg","https://play-lh.googleusercontent.com/3T548b25nGxbp7Odojl-INyoADEoAnL_j1mjzxWR_JDS2CInHmlh8zxT1WHq7Gx6NgnkGp7Tu6Vy71hS928L","https://play-lh.googleusercontent.com/3_gc1BLJsCl1UNdKVotYxuRTQ70Z6CvGpDBOwcnd0oUQDPYkrzJeiZSq6BVXj0w_67XJU8ZF0KOkUa7-43-Y","https://play-lh.googleusercontent.com/jzv44-ghUAXxo8OwBy8xT6bMeLSYg3hW7sLxuH9LG8SnaVmfxTecus--f5tDsYe-_0ul-w3McFofyZTkrBpv","https://play-lh.googleusercontent.com/BP-doQinFBR7Xa8u8INsWmF34QUfup6ikB7txU7dyDiAJItW_3rPRGjX9V_yj0fBX4-XSwy_FYU3zZPsSHbQ"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.almana&hl=en&gl=us",
@@ -95,8 +101,7 @@ export const projects = [
     description: "SNA mobile application personalize your experience with the world of automotive",
     image: "https://play-lh.googleusercontent.com/tgHn_gnhtxelEKlfoL3sGgVlpHX3WgQlIF8oLUKj6UhSeGWIybU1Jc_7_dCsyLmZtw",
     featured: false,
-    accentColor: "text-cyan-accent",
-    accentBg: "bg-cyan-accent",
+    accent: "#22d3ee",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/NsR6HSOEAKRwOdfyOQvX1W2_VEiJt84X-cs8Inzr5Zu5_Ssu0uHEnb-w-WArH1VKyPY","https://play-lh.googleusercontent.com/E34Dt76t9o3Zg6rk7cAUnhlkC2Tqt4jsIgG0atRrg747APkCIiENOEHp0gSOB0Nbodc","https://play-lh.googleusercontent.com/4fXJpmihiidDNvrRnrQ29huO1DunZBVHb-AU8A-peO-WsoUvvDtlhJoUyD08izPYQb0","https://play-lh.googleusercontent.com/nGomNAgfxQjkBw5NFVumZTtXpHViYl3PvBmW2B9gh2VA9SAn8Lcpcgk1EN5yW3TmNf8","https://play-lh.googleusercontent.com/FlUcWMIpMua5-CKhYAAIajZ68dnE_3tFoh-F8fcUK99JToz2PIZn8_yUAF6Z0B5now","https://play-lh.googleusercontent.com/ooADJgkT4nfWfKxSS6iOZ2_-PzoeeWI-kwuTarKkRtixqP6ih4e39m3j3rbJyEmbqIQ"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.natcoapp&hl=en&gl=us",
@@ -109,8 +114,7 @@ export const projects = [
     description: "Welcome to the official MINI Egypt App. Your Ultimate MINI Experience!",
     image: "https://play-lh.googleusercontent.com/2ksPM1_qU_KLjR50c7kKBmxIaUptXkHjUzU1PUhDf9pgxtZ7EFKA_BD1m7_tVpN5VPU",
     featured: false,
-    accentColor: "text-blue-accent",
-    accentBg: "bg-blue-accent",
+    accent: "#60a5fa",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/jjnJ22YaCmP2cix-WZXYz8yyhFXO80BUEFbmuwKGmmV4k9yrytW32v1L432Lt1-m8g","https://play-lh.googleusercontent.com/mnQHyhkUxF1R_wHIl4Ynu-8MweglPcAVIdoKL7-VCR849NthTQvAgWy8ua-icePx7yk","https://play-lh.googleusercontent.com/TrCsyPBAINLgrf0hQ1E1oGrUFVp9G9OYSN9GJB30uc5Ef3XPbegj5URhrsa7WFFd1A","https://play-lh.googleusercontent.com/lvyUuve_L4GyCGxmZ8-QOqXqNQZGePrt_IW6wkbGsExJAScZ1qPJZ5uOpmzefY1n-8k","https://play-lh.googleusercontent.com/zbcFQiIyrpHM3W6b1JRbZ1AikXWRSgAhyk6eoJ53RnxUoiYFVISh2yH4rOuMm4RjFjU","https://play-lh.googleusercontent.com/-zBx0TrYlL6Hx3HdMUpaTXHG-jHdybZfMRYqn6WkmbO-ibQSIc6ZAsubsLnUWHldS6w"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.miniegypt&hl=en&gl=us",
@@ -123,8 +127,7 @@ export const projects = [
     description: "Ezz Elarab Group, introduces a fully integrated mobile solution retail services.",
     image: "https://play-lh.googleusercontent.com/Top-fuTOzDcPCRCKht3iuF71FmODWFWLsZAjkrzhFgcdAAFF1Wd2f38KAtM-LGsi5Y-Q",
     featured: false,
-    accentColor: "text-red-accent",
-    accentBg: "bg-red-accent",
+    accent: "#f87171",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/HNzD7QBU_tgRER2AzPxpejnZ1VYjTIebtrmXWVPqMExbzSpgdLvSh8tKumvsT8fB_4M","https://play-lh.googleusercontent.com/K4EYpasCk7t3W4J1oDQ93JGgZ1WQMMkxpuL-KAquAGGBxhM6FQnY2jWQl5OtJohwxlk","https://play-lh.googleusercontent.com/x3eHokmTISxXKxgkpLCqUbwG8eqcwTfmFXxXwkRmTJEper94J7qBMflhOGadpmpXEQ","https://play-lh.googleusercontent.com/WEVvWhb4NBqPP5akKVDtNW9-jB6RYuf9Vj1m779x-j3OMJlk0zwBSmmyGSw_K5mgSpgo","https://play-lh.googleusercontent.com/aGV6rmH5MhiAAWWoqBFfxtkZkw290mk_qXt_o4MumvEKZXnB9iAGsoRVfeGTduHlDi4","https://play-lh.googleusercontent.com/PaVdhVTWTj0hU5BYfQnQcXgBIHMFNIjfld7tW6CWm9icQQ3qncwsP_FcXXLyzCD6NK0","https://play-lh.googleusercontent.com/DTT_Xx5i_nHuX0vnQWQHx8cm0C1yFxuwGi8eTzcY_2dRHY8zLm00GQEUwZrEcXO5oQ","https://play-lh.googleusercontent.com/QPP2iSSp4iWWNWSpderDZ3LTUunWOICQRQQFa-AIoNpUvNfeqYAi_409inAiLQ4c3w","https://play-lh.googleusercontent.com/HXYGtZuixdV8YJg7Vsdzoc9BXIYANqncOvHhDd_x8L0-33aYOjUvfxR30Wf1aalEM2c","https://play-lh.googleusercontent.com/Cj-KjtvbztqZ9U_SJsiNJxEThqS0NR18SpzFvmHE0MIOtAfecv9VD4U6mAkuZDpmgw"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.ezzelarab&hl=en&gl=us",
@@ -134,11 +137,10 @@ export const projects = [
     id: "com.production.mgservice",
     title: "Meet & Greet Service",
     subtitle: "★ New • 100+ Downloads",
-    description: "Meet &amp; Greet Service is designed to transform the traditional walk-in experience",
+    description: "Meet & Greet Service is designed to transform the traditional walk-in experience",
     image: "https://play-lh.googleusercontent.com/4p0n6QtGZClvoRqK9RPEW_MlthbI_slynet7D38C5p_a9-qKcQXn2Oamf_QQWDhas1o",
     featured: false,
-    accentColor: "text-yellow-accent",
-    accentBg: "bg-yellow-accent",
+    accent: "#fbbf24",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/CAaYAYAkvPMGP3KA7KW5GFXqhEqRh7baJY8_hvQyCu46hVefZjrWDhTL4gcOYADN","https://play-lh.googleusercontent.com/S6WTy7kz1jdDghVigjztm27cu1N1l7wG7rvgESGVoq4rIU8A2Hq3OSVyJ0eO5yz6DDQ","https://play-lh.googleusercontent.com/KjwypHPwkV1bl-64vCnr7jiEXmXfcVU96_r5XKDfwfHjYM3_or99xVT9AhRdwB3uJw","https://play-lh.googleusercontent.com/QLj0oRe8e5vhJ4fgE0dqoB5cCg29QCxS4MQLxiP7mUADTe3MIvU93FbPyFICEi7UtA","https://play-lh.googleusercontent.com/dYJhcatxsAINLvTHumzUYJbsSu8Smiqacl9NNg9iap5XePtShCwJqjgZaYLKxWQUZrI"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.production.mgservice&hl=en&gl=us",
@@ -151,8 +153,7 @@ export const projects = [
     description: "BNK Automotive Mobile App personalize your experience with the world of Volvo.",
     image: "https://play-lh.googleusercontent.com/AI_j0OcJcszlVe5njoo6O0Bf7GyPsRn79eo6YYohfQJVO9iRO-V5sOz40X98xxG8Yt8",
     featured: false,
-    accentColor: "text-purple-accent",
-    accentBg: "bg-purple-accent",
+    accent: "#a78bfa",
     tags: ["Android", "Google Play", "Mobile App"],
     screenshots: ["https://play-lh.googleusercontent.com/ppd7neJJoan41W6uLYJVWHUyIYlMVIkbOX0EqQXIDEAtLP_Njnmininn3Oi1gOsvBw","https://play-lh.googleusercontent.com/_uhjKMUVqFRwSPbk3aJsqiPS6YDGv1NgX75xhL07qGrt8D-_0ZngIhjlXCDDhoP14O8","https://play-lh.googleusercontent.com/55pu3Hru5l0dLgACuiqbUKgvPjRGvCkexkp0dCarUDeNnjnLHJUOxWRLRw2Dry2P0uI","https://play-lh.googleusercontent.com/BugPCOpBzKKXHS_xxFgpjYcM9Ed7Lc_ZC0CQhbaMs52d2I6vMl_VRf6Z9beYqe6N7iVA","https://play-lh.googleusercontent.com/UN6R_BhVJsV06eTqyTzIn4LMuX0uS0UJ6L4mK4LsIm4PYTJbt-2UZCNiCvPuhpBa6Vc"],
     storeUrl: "https://play.google.com/store/apps/details?id=com.otolink.bnk&hl=en&gl=us",
@@ -160,69 +161,6 @@ export const projects = [
   }
 ];
 
-
-const ProjectsSection = () => (
-  <section id="work" className="px-6 md:px-16 lg:px-24 py-24 border-b border-border">
-    <div className="mb-20">
-      <p className="text-primary uppercase tracking-[0.2em] text-xs font-bold mb-6 flex items-center gap-2">
-        <span className="w-8 h-[1px] bg-primary" /> Live Play Store Apps
-      </p>
-      <h2 className="text-4xl md:text-5xl font-bold text-primary">Play Store Projects</h2>
-    </div>
-
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-20">
-      {/* Featured project */}
-      {projects
-        .filter((p) => p.featured)
-        .map((p) => (
-          <Link
-            key={p.id}
-            to={`/project/${p.id}`}
-            className="group block md:col-span-2 grid md:grid-cols-2 gap-12 items-center border border-border p-8 bg-card hover:bg-muted transition"
-          >
-            <div className="hover-img-zoom w-full aspect-video bg-card relative overflow-hidden">
-              <img
-                src={p.image}
-                alt={p.title}
-                className="object-cover w-full h-full opacity-90 group-hover:opacity-100 transition"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <span className={`${p.accentColor} text-xs font-bold uppercase tracking-widest`}>
-                  Star Project
-                </span>
-                <span className={`w-12 h-[1px] ${p.accentBg}`} />
-              </div>
-              <h3 className="text-4xl text-primary font-bold mb-4">{p.title}</h3>
-              <p className="text-foreground text-lg leading-relaxed mb-6">{p.description}</p>
-              <span className="text-primary text-sm font-bold uppercase tracking-widest border-b border-primary pb-1">
-                View Case Study
-              </span>
-            </div>
-          </Link>
-        ))}
-
-      {/* Other projects */}
-      {projects
-        .filter((p) => !p.featured)
-        .map((p) => (
-          <Link key={p.id} to={`/project/${p.id}`} className="group block">
-            <div className="hover-img-zoom w-full aspect-video bg-card mb-6 overflow-hidden relative">
-              <img
-                src={p.image}
-                alt={p.title}
-                className="object-cover w-full h-full opacity-70 group-hover:opacity-100 transition"
-              />
-            </div>
-            <div className="border-b border-border pb-4">
-              <h3 className="text-2xl text-primary font-bold">{p.title}</h3>
-              <p className="text-muted-foreground text-sm mt-2">{p.subtitle}</p>
-            </div>
-          </Link>
-        ))}
-    </div>
-  </section>
-);
-
-export default ProjectsSection;
+/** Google Play image CDN supports a size suffix; use it to keep textures light. */
+export const playImage = (url: string, width: number) =>
+  url.includes("googleusercontent.com") ? `${url}=w${width}` : url;

@@ -1,18 +1,20 @@
-import { useParams, Navigate, useNavigate } from "react-router-dom";
-import { projects } from "@/components/ProjectsSection";
+import { useParams, Navigate, useNavigate, Link } from "react-router-dom";
+import { projects, playImage } from "@/data/projects";
 import CustomCursor from "@/components/CustomCursor";
 import { motion } from "framer-motion";
 
 const ProjectDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  // @ts-ignore
-  const project = projects.find((p) => p.id === id);
+  const index = projects.findIndex((p) => p.id === id);
+  const project = projects[index];
 
   if (!project) return <Navigate to="/" replace />;
+  const prev = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
 
   return (
-    <div className="cursor-none bg-background min-h-screen">
+    <div className="has-custom-cursor bg-background min-h-screen">
       <CustomCursor />
 
       {/* 
@@ -23,7 +25,7 @@ const ProjectDetail = () => {
         {/* Back link */}
         <div className="px-6 md:px-16 lg:px-24 pt-12">
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))}
             className="inline-flex items-center gap-2 text-foreground hover:text-primary text-sm uppercase tracking-widest font-bold transition group"
           >
             <svg className="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
@@ -51,18 +53,17 @@ const ProjectDetail = () => {
 
             <div>
               <div className="flex items-center gap-3 mb-4">
-                <span className={`${project.accentColor} text-xs font-bold uppercase tracking-widest`}>
+                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: project.accent }}>
                   App Store Release
                 </span>
-                <span className={`w-12 h-[1px] ${project.accentBg}`} />
+                <span className="w-12 h-[1px]" style={{ background: project.accent }} />
               </div>
               <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-primary mb-4 tracking-tight drop-shadow-sm">{project.title}</h1>
               <p className="text-foreground/80 text-xl font-medium mb-6">{project.subtitle}</p>
 
-              {/* @ts-ignore */}
               {project.storeUrl && (
                 <a
-                  href={/* @ts-ignore */ project.storeUrl}
+                  href={project.storeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-3 bg-primary text-primary-foreground px-6 py-3 rounded-full font-bold uppercase tracking-widest text-sm hover:opacity-90 shadow-md transition-all hover:scale-105"
@@ -75,7 +76,6 @@ const ProjectDetail = () => {
           </motion.div>
 
           {/* Horizontal Scrollable Screenshots Carousel at the TOP */}
-          {/* @ts-ignore - screenshots injected locally */}
           {project.screenshots && project.screenshots.length > 0 && (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -84,8 +84,7 @@ const ProjectDetail = () => {
               className="mb-16 -mx-6 md:-mx-16 lg:-mx-24 px-6 md:px-16 lg:px-24 relative"
             >
               <div className="flex gap-6 overflow-x-auto pb-8 pt-4 snap-x snap-mandatory scrollbar-hide">
-                {/* @ts-ignore */}
-                {project.screenshots.map((imgUrl: string, idx: number) => (
+                  {project.screenshots.map((imgUrl: string, idx: number) => (
                   <motion.div
                     key={idx}
                     whileHover={{ scale: 1.02 }}
@@ -94,7 +93,7 @@ const ProjectDetail = () => {
                     style={{ height: "65vh", minHeight: "400px" }}
                   >
                     <img
-                      src={imgUrl}
+                      src={playImage(imgUrl, 720)}
                       alt={`${project.title} screenshot ${idx + 1}`}
                       className="h-full w-auto object-contain"
                       loading="lazy"
@@ -132,7 +131,7 @@ const ProjectDetail = () => {
             className="max-w-4xl"
           >
             <h2 className="text-3xl text-primary font-bold mb-8 flex items-center gap-4">
-              <span className={`w-8 h-[1px] ${project.accentBg}`} /> Overview
+              <span className="w-8 h-[1px]" style={{ background: project.accent }} /> Overview
             </h2>
             <div className="prose prose-invert max-w-none">
               <p className="text-foreground/90 text-lg md:text-xl leading-relaxed font-light whitespace-pre-wrap">
@@ -141,6 +140,19 @@ const ProjectDetail = () => {
             </div>
           </motion.div>
         </section>
+
+        {/* Project navigation */}
+        <nav aria-label="More projects" className="px-6 md:px-16 lg:px-24 py-12 border-b border-border grid gap-4 sm:grid-cols-2">
+          {[{ label: "Previous project", p: prev }, { label: "Next project", p: next }].map(({ label, p }) => (
+            <Link key={label} to={`/project/${p.id}`} className="group flex items-center gap-4 rounded-2xl border border-border p-5 transition hover:border-white/30">
+              <img src={playImage(p.image, 128)} alt="" className="h-14 w-14 rounded-xl" loading="lazy" />
+              <span>
+                <span className="block text-xs uppercase tracking-widest text-muted-foreground">{label}</span>
+                <span className="block text-lg font-bold text-primary">{p.title}</span>
+              </span>
+            </Link>
+          ))}
+        </nav>
 
         {/* Contact CTA */}
         <section className="px-6 md:px-16 lg:px-24 py-24 bg-card/30">
