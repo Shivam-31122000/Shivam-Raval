@@ -3,7 +3,7 @@ import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SCENES } from "@/config/scenes";
-import { getUi, live, setUi } from "@/store/experience";
+import { getUi, live, setUi, subscribeUi } from "@/store/experience";
 import { setLenis } from "@/lib/scroll";
 import { audio } from "@/audio/audioEngine";
 
@@ -23,6 +23,14 @@ export default function ScrollController({ smooth }: { smooth: boolean }) {
       setLenis(lenis);
       if (!getUi().entered) lenis.stop();
     }
+    // Whatever happens on the entry screen, scrolling must work once inside.
+    const unsub = subscribeUi(() => {
+      if (getUi().entered && lenis?.isStopped) {
+        document.documentElement.style.overflow = "";
+        lenis.start();
+        lenis.resize();
+      }
+    });
     const raf = (time: number) => lenis?.raf(time * 1000);
     gsap.ticker.add(raf);
     gsap.ticker.lagSmoothing(0);
@@ -89,6 +97,7 @@ export default function ScrollController({ smooth }: { smooth: boolean }) {
       ro.disconnect();
       window.removeEventListener("resize", measure);
       window.removeEventListener("pointermove", onPointer);
+      unsub();
       lenis?.destroy();
       setLenis(null);
     };

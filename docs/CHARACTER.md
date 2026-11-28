@@ -39,10 +39,20 @@ Use even, diffuse light (overcast daylight or a softbox), a plain background, an
 4. Add animation clips named `idle`, `walk`, `run`, `fly`, `float`, `wave`, `point`, `welcome`, `present`, `holo`, `type`, `sit_type`, `celebrate`, `goodbye`, `land`.
 5. Export a **GLB** with Draco geometry compression, and use KTX2 textures if they're large. Aim for under 6 MB.
 
-### Swapping it in
+### Swapping it in (already wired)
 
 1. Put the file at `public/models/avatar.glb`.
-2. Create `AvatarModel.tsx` next to `Character.tsx`. In it, load the file with `useGLTF(import.meta.env.BASE_URL + "models/avatar.glb", true)` and drive an `AnimationMixer`: when the controller's dominant locomotion or gesture changes, call `action.crossFadeTo(next, 0.35)`.
-3. Keep every part of the controller logic (position, facing, state weights, choreography). Only the "apply pose" step changes, from writing joint rotations to setting mixer action weights.
+2. In `src/config/avatar.ts`, set `AVATAR_MODEL = "models/avatar.glb"`.
+3. That's it. `AvatarModel.tsx` scales the model to 1.8 m and follows the procedural character's
+   decisions: position, facing, walk/run/fly, and gestures, cross-fading animation clips matched by
+   name (see `CLIP_ALIASES`). If the model has the usual morph targets (`jawOpen`/`mouthOpen`,
+   `mouthSmile`, `eyeBlink*`, `browInnerUp`), it also lip-syncs, smiles, blinks and raises its
+   brows. If the file fails to load, the procedural character is shown instead.
 
-With the base path, the file works on GitHub Pages because Vite serves `public/` at `/Shivam-Raval/`.
+## Interactions
+
+- **Greeting:** after walking in, the character introduces himself in a speech bubble, with
+  gestures and lip movement, and speaks the lines with the browser's voice when sound and voice
+  are on. Scrolling, or the bubble's Skip button, ends it.
+- **High five:** tap or click the character.
+- **Entry screen:** scrolling or swiping down skips straight into the site.

@@ -11,9 +11,16 @@ export const envState = {
   sceneFloat: 0,
 };
 
+/** What the character brain decided this frame (also drives a GLB avatar). */
 export const charState = {
   position: new THREE.Vector3(),
   speed: 0,
+  yaw: 0,
+  loco: "idle" as string,
+  gesture: null as string | null,
+  jaw: 0,
+  smile: 0,
+  blink: 0,
 };
 
 const accents = SCENES.map((s) => new THREE.Color(s.accent));

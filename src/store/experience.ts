@@ -21,9 +21,26 @@ export const live = {
   pointer: { x: 0, y: 0 },
   /** Intro entrance progress 0..1, tweened after the visitor enters. */
   intro: 0,
-  /** Timestamp of the last character poke (click), for the reaction gesture. */
-  pokedAt: -10,
+  /** True once the character has finished walking in and faces the visitor. */
+  arrived: false,
+  /** Render-clock time of the last tap on the character (high five). */
+  highFiveAt: -10,
+  /** Render-clock time of the last camera shake impulse. */
+  shakeAt: -10,
+  /** Facial performance driven by the greeting director / speech. */
+  talk: { speaking: false, level: 0, smile: 0, brow: 0 },
+  /** Gesture requested by the greeting director (null = none). */
+  gesture: null as string | null,
+  /** Where the character's head is on screen (px), for the speech bubble. */
+  headScreen: { x: 0, y: 0, visible: false },
 };
+
+export interface Bubble {
+  id: number;
+  text: string;
+  /** Show the "see my journey" call to action under the text. */
+  cta?: boolean;
+}
 
 export interface UiState {
   entered: boolean;
@@ -34,6 +51,8 @@ export interface UiState {
   quality: Quality;
   webgl: boolean;
   reducedMotion: boolean;
+  bubble: Bubble | null;
+  greetingDone: boolean;
 }
 
 let ui: UiState = {
@@ -45,6 +64,8 @@ let ui: UiState = {
   quality: "balanced",
   webgl: true,
   reducedMotion: false,
+  bubble: null,
+  greetingDone: false,
 };
 
 const listeners = new Set<() => void>();

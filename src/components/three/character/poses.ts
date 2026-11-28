@@ -33,11 +33,20 @@ export const JOINTS = [
 export type Joint = (typeof JOINTS)[number];
 export type Rot = [number, number, number];
 
+/** Finger curl per hand: [thumb, index, middle, ring, pinky], 0 = straight, 1 = fist. */
+export type Curl = [number, number, number, number, number];
+
 export interface Pose {
   rot: Partial<Record<Joint, Rot>>;
   /** Vertical hip offset (metres). */
   lift?: number;
+  curl?: { l?: Curl; r?: Curl };
+  /** Smile 0..1 requested by this gesture. */
+  smile?: number;
 }
+
+export const RELAXED: Curl = [0.25, 0.3, 0.38, 0.45, 0.52];
+export const OPEN: Curl = [0, 0, 0, 0, 0];
 
 export interface PoseContext {
   t: number;
@@ -45,6 +54,8 @@ export interface PoseContext {
   phase: number;
   /** 1 = gesture with the character's left hand, -1 = right hand. */
   side: 1 | -1;
+  /** Seconds since this gesture was triggered (for one-shot gestures). */
+  gt: number;
 }
 
 const s = Math.sin;
@@ -216,6 +227,8 @@ export function crouch(): Pose {
 export function wave({ t }: PoseContext, big = false): Pose {
   const w = s(t * 8.5);
   return {
+    smile: 1,
+    curl: { r: [0, 0.05, 0.05, 0.08, 0.1] },
     rot: {
       chest: [-0.03, 0.12, 0.06],
       head: [-0.05, 0.12, 0.08],
@@ -229,6 +242,8 @@ export function wave({ t }: PoseContext, big = false): Pose {
 export function goodbye(ctx: PoseContext): Pose {
   const base = wave(ctx, true);
   return {
+    smile: 0.8,
+    curl: base.curl,
     rot: {
       ...base.rot,
       lShoulder: [-0.55, 0, 0.25],
@@ -244,7 +259,10 @@ export function point({ t, side }: PoseContext): Pose {
   const L = side === 1;
   const tremble = s(t * 2.3) * 0.03;
   const arm: Rot = [-1.45 + tremble, 0, L ? 0.55 : -0.55];
+  const pointing: Curl = [0.7, 0, 0.95, 1, 1];
   return {
+    smile: 0.4,
+    curl: L ? { l: pointing } : { r: pointing },
     rot: {
       chest: [0, L ? 0.25 : -0.25, 0],
       head: [-0.05, L ? 0.45 : -0.45, 0],
@@ -258,6 +276,8 @@ export function point({ t, side }: PoseContext): Pose {
 export function welcome({ t }: PoseContext): Pose {
   const breathe = s(t * 1.4) * 0.05;
   return {
+    smile: 0.9,
+    curl: { l: [0.05, 0.08, 0.1, 0.12, 0.15], r: [0.05, 0.08, 0.1, 0.12, 0.15] },
     rot: {
       spine: [-0.03, 0, 0],
       chest: [-0.06, 0, 0],
@@ -351,6 +371,8 @@ export function celebrate({ t }: PoseContext): Pose {
   const hop = Math.max(0, s(t * 5.5));
   const pump = s(t * 5.5) * 0.25;
   return {
+    smile: 1,
+    curl: { l: [0.9, 1, 1, 1, 1], r: [0.9, 1, 1, 1, 1] },
     lift: hop * 0.16,
     rot: {
       spine: [-0.08, 0, 0],
@@ -384,6 +406,86 @@ export function poke(ctx: PoseContext): Pose {
   };
 }
 
+const ss = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+/** Tap reaction: raise an open palm to the visitor and push forward. */
+export function highFive({ gt }: PoseContext): Pose {
+  const up = ss(0, 0.28, gt) * (1 - ss(0.85, 1.15, gt));
+  const push = ss(0.26, 0.38, gt) * (1 - ss(0.45, 0.75, gt));
+  return {
+    lift: push * 0.03,
+    smile: 1,
+    rot: {
+      spine: [0.04 + push * 0.12, 0, 0],
+      chest: [push * 0.08, 0.12 * up, 0],
+      head: [-0.06, 0.08, 0.06 * up],
+      rShoulder: [-2.3 * up - 0.1 * push, 0, -0.32 * up],
+      rElbow: [-(0.95 - 0.7 * push) * up, 0, 0],
+      rWrist: [-0.25 * up, (Math.PI / 2) * up, 0],
+      lShoulder: [0.1, 0, 0.18],
+      lElbow: [-0.35, 0, 0],
+    },
+    curl: { r: [0, 0, 0, 0, 0], l: RELAXED },
+  };
+}
+
+/** "I'm Shivam" — hand on the chest. */
+export function chest({ t }: PoseContext): Pose {
+  return {
+    smile: 0.7,
+    rot: {
+      chest: [-0.03, -0.06, 0],
+      head: [0.06 + Math.sin(t * 3) * 0.03, 0.04, 0.03],
+      rShoulder: [-0.62, 0, 0.32],
+      rElbow: [-2.05, -0.3, 0],
+      rWrist: [0.1, 0.3, 0],
+      lShoulder: [0.05, 0, 0.12],
+      lElbow: [-0.25, 0, 0],
+    },
+    curl: { r: [0.15, 0.08, 0.1, 0.14, 0.2] },
+  };
+}
+
+/** "Join me" — palm up, fingers curling toward himself. */
+export function beckon({ t }: PoseContext): Pose {
+  const c = 0.15 + 0.75 * Math.max(0, Math.sin(t * 6.5));
+  return {
+    smile: 0.9,
+    rot: {
+      spine: [-0.04, 0, 0],
+      chest: [-0.04, -0.12, 0],
+      head: [-0.04, -0.08, 0.08],
+      rShoulder: [-0.95, 0, -0.3],
+      rElbow: [-1.05, 0, 0],
+      rWrist: [0.25, -Math.PI / 2, 0],
+      lShoulder: [0.05, 0, 0.15],
+      lElbow: [-0.3, 0, 0],
+    },
+    curl: { r: [0.1, c, c, c, c] },
+  };
+}
+
+/** Conversational hand movement while speaking. */
+export function talk({ t }: PoseContext): Pose {
+  return {
+    smile: 0.45,
+    rot: {
+      chest: [0, Math.sin(t * 1.3) * 0.06, 0],
+      head: [Math.sin(t * 2.2) * 0.04, Math.sin(t * 0.9) * 0.08, Math.sin(t * 1.7) * 0.03],
+      lShoulder: [-0.35 + Math.sin(t * 2.1) * 0.1, 0, 0.22],
+      lElbow: [-1.15 + Math.sin(t * 2.9) * 0.22, 0, 0],
+      lWrist: [0, 0.7, 0],
+      rShoulder: [-0.4 + Math.sin(t * 2.4 + 1) * 0.12, 0, -0.22],
+      rElbow: [-1.05 + Math.sin(t * 2.6 + 2) * 0.25, 0, 0],
+      rWrist: [0, -0.7, 0],
+    },
+    curl: { l: [0.1, 0.15, 0.2, 0.25, 0.3], r: [0.1, 0.15, 0.2, 0.25, 0.3] },
+  };
+}
+
 export type GestureName =
   | "wave"
   | "goodbye"
@@ -395,7 +497,11 @@ export type GestureName =
   | "sitType"
   | "celebrate"
   | "poke"
-  | "land";
+  | "land"
+  | "highFive"
+  | "chest"
+  | "beckon"
+  | "talk";
 
 export const GESTURES: Record<GestureName, (ctx: PoseContext) => Pose> = {
   wave: (ctx) => wave(ctx),
@@ -409,6 +515,10 @@ export const GESTURES: Record<GestureName, (ctx: PoseContext) => Pose> = {
   celebrate,
   poke,
   land: crouch,
+  highFive,
+  chest,
+  beckon,
+  talk,
 };
 
 export type LocoName = "idle" | "walk" | "run" | "fly" | "float";

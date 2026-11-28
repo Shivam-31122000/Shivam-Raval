@@ -6,6 +6,7 @@ let lenis: Lenis | null = null;
 
 export const setLenis = (l: Lenis | null) => {
   lenis = l;
+  if (import.meta.env.DEV) (window as unknown as { __lenis?: Lenis | null }).__lenis = l;
 };
 
 export const getLenis = () => lenis;

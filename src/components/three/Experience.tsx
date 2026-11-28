@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
@@ -18,6 +18,33 @@ import ExperienceStage from "./stages/ExperienceStage";
 import ProjectsStage from "./stages/ProjectsStage";
 import AchievementsStage from "./stages/AchievementsStage";
 import ContactStage from "./stages/ContactStage";
+import { AVATAR_MODEL } from "@/config/avatar";
+
+const AvatarModel = lazy(() => import("./character/AvatarModel"));
+
+/** Falls back to the procedural character if the GLB avatar fails to load. */
+class AvatarBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function Guide() {
+  if (!AVATAR_MODEL) return <Character />;
+  const url = import.meta.env.BASE_URL + AVATAR_MODEL.replace(/^\//, "");
+  return (
+    <AvatarBoundary fallback={<Character />}>
+      <Suspense fallback={<Character />}>
+        <Character showBody={false} />
+        <AvatarModel url={url} />
+      </Suspense>
+    </AvatarBoundary>
+  );
+}
 
 /** Only draw a stage while the camera is near it. */
 function StageGate({ z, range = 75, children }: { z: number; range?: number; children: ReactNode }) {
@@ -80,7 +107,7 @@ export default function Experience({ quality, reducedMotion }: { quality: Exclud
         <StageGate z={SCENES[6].z} range={90}>
           <ContactStage detail={q.detail} />
         </StageGate>
-        <Character />
+        <Guide />
       </Suspense>
 
       {q.bloom && (

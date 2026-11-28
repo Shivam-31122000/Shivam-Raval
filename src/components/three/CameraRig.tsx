@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { sampleStory } from "./choreography";
 import { live } from "@/store/experience";
 import { damp, easeInOutCubic, smoothstep } from "./utils/math";
-import { updateEnv } from "./envState";
+import { charState, updateEnv } from "./envState";
 import { PORTALS_Z } from "@/config/scenes";
 import { audio } from "@/audio/audioEngine";
 
@@ -83,6 +83,20 @@ export default function CameraRig({ drift = true }: { drift?: boolean }) {
     s.look.z = damp(s.look.z, s.tLook.z, lambda * 1.2, dt);
 
     camera.position.copy(s.pos);
+    // Dev-only: close-up portrait camera for inspecting the face (window.__closeup = distance).
+    const closeup = import.meta.env.DEV ? (window as unknown as { __closeup?: number }).__closeup : undefined;
+    if (closeup) {
+      const c = charState.position;
+      camera.position.set(c.x + Math.sin(charState.yaw) * closeup, c.y + 1.62, c.z + Math.cos(charState.yaw) * closeup);
+      s.look.set(c.x, c.y + (closeup > 1.5 ? 1.2 : 1.6), c.z);
+    }
+    // Short impact shake (high five).
+    const shake = t - live.shakeAt;
+    if (shake >= 0 && shake < 0.3) {
+      const k = (1 - shake / 0.3) * 0.035;
+      camera.position.x += (Math.random() - 0.5) * k;
+      camera.position.y += (Math.random() - 0.5) * k;
+    }
     camera.lookAt(s.look);
 
     const fov = portrait ? 52 : aspect > 2.1 ? 34 : 40;

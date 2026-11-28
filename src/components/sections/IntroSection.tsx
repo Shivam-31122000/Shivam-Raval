@@ -75,7 +75,7 @@ export default function IntroSection({ immersive }: { immersive: boolean }) {
               </p>
               <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
                 <button type="button" className="btn-primary" onClick={() => goTo("about")}>
-                  Begin the journey
+                  Let&apos;s see my journey
                 </button>
                 <button type="button" className="btn-ghost" onClick={() => goTo("projects")}>
                   View live projects

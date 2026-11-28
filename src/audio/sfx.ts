@@ -14,7 +14,9 @@ export type SfxName =
   | "transition"
   | "poke"
   | "toggle"
-  | "enter";
+  | "enter"
+  | "highfive"
+  | "type";
 
 const vary = (v: number, amount = 0.04) => v * (1 + (Math.random() * 2 - 1) * amount);
 
@@ -122,6 +124,19 @@ export function playSfx(g: AudioGraph, name: SfxName) {
     case "poke":
       tone(g, { type: "sine", from: vary(380, 0.1), to: vary(760, 0.1), dur: 0.12, gain: 0.16 });
       tone(g, { type: "sine", from: vary(620, 0.1), to: vary(940, 0.1), dur: 0.14, gain: 0.12, start: 0.1 });
+      break;
+    case "highfive": {
+      // Hand slap: bright noise crack, a body thump and a little sparkle.
+      noiseSweep(g, { from: 2600, to: 1800, dur: 0.09, gain: 0.5, q: 0.6 });
+      noiseSweep(g, { from: 6000, to: 9000, dur: 0.05, gain: 0.25, q: 1.5 });
+      tone(g, { from: 180, to: 70, dur: 0.16, gain: 0.35 });
+      [0.06, 0.12, 0.18].forEach((s, i) =>
+        tone(g, { type: "triangle", from: [1319, 1568, 2093][i], dur: 0.4, gain: 0.06, start: s, reverb: 0.6 }),
+      );
+      break;
+    }
+    case "type":
+      tone(g, { type: "square", from: vary(1200, 0.15), dur: 0.015, gain: 0.025 });
       break;
     case "enter":
       noiseSweep(g, { from: 200, to: 5000, dur: 1.8, gain: 0.1, q: 0.7, reverb: 0.8 });

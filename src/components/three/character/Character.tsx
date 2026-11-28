@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import { buildCharacter, HIP_HEIGHT } from "./buildCharacter";
+import { buildCharacter, HIP_HEIGHT, type Hand } from "./buildCharacter";
 import {
   GESTURES,
   JOINTS,
   LOCOMOTION,
+  RELAXED,
   REST,
+  type Curl,
   type GestureName,
   type Joint,
   type LocoName,
@@ -17,6 +19,7 @@ import { live } from "@/store/experience";
 import { angleDelta, clamp, damp, dampAngle, easeInOutCubic, smoothstep } from "../utils/math";
 import { audio } from "@/audio/audioEngine";
 import { charState } from "../envState";
+import { reactToHighFive } from "@/components/experience/greeting";
 
 const ACTION_TO_GESTURE: Partial<Record<Action, GestureName>> = {
   wave: "wave",
@@ -30,8 +33,13 @@ const ACTION_TO_GESTURE: Partial<Record<Action, GestureName>> = {
   sitType: "sitType",
 };
 
+const DIRECTOR_GESTURES = new Set<string>(["wave", "chest", "beckon", "talk", "welcome", "point", "celebrate"]);
+const HIGH_FIVE_DURATION = 1.25;
+const HIGH_FIVE_CONTACT = 0.36;
+
 const ENTRY = new THREE.Vector3(-3.4, 0, -7.5);
 const HEAD = new THREE.Vector3();
+const PROJ = new THREE.Vector3();
 const LOCOS = Object.keys(LOCOMOTION) as LocoName[];
 const GESTURE_NAMES = Object.keys(GESTURES) as GestureName[];
 
@@ -50,12 +58,97 @@ function makeShadowTexture() {
   return tex;
 }
 
-export default function Character({ interactive = true }: { interactive?: boolean }) {
+function applyCurl(hand: Hand, curl: number[]) {
+  const s = hand.side;
+  hand.fingers.forEach((f, i) => {
+    const c = curl[i];
+    if (i === 0) {
+      f.base.rotation.set(0.4 + c * 0.5, c * 0.6 * s, -0.5 * s - c * 0.5 * s);
+      f.mid.rotation.set(0, 0, -c * 0.9 * s);
+    } else {
+      // Curl toward the palm (palm faces −x for the left hand, +x for the right).
+      f.base.rotation.set(0, 0, -s * c * 1.35);
+      f.mid.rotation.set(0, 0, -s * c * 1.5);
+    }
+  });
+}
+
+/** Spark ring released at the moment of the high five. */
+const burst = { t: -10, origin: new THREE.Vector3() };
+
+function HighFiveBurst() {
+  const COUNT = 48;
+  const { geo, mat, dirs } = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(COUNT * 3), 3));
+    const d = Array.from({ length: COUNT }, () => new THREE.Vector3().randomDirection().multiplyScalar(0.4 + Math.random() * 0.6));
+    const m = new THREE.PointsMaterial({
+      color: new THREE.Color("#ffe8a3").multiplyScalar(2.2),
+      size: 0.05,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    return { geo: g, mat: m, dirs: d };
+  }, []);
+  useEffect(
+    () => () => {
+      geo.dispose();
+      mat.dispose();
+    },
+    [geo, mat],
+  );
+  useFrame((state) => {
+    const age = state.clock.elapsedTime - burst.t;
+    const a = geo.attributes.position as THREE.BufferAttribute;
+    if (age > 0.9 || age < 0) {
+      mat.opacity = 0;
+      return;
+    }
+    const k = 1 - Math.pow(1 - age / 0.9, 3);
+    for (let i = 0; i < COUNT; i++) {
+      const d = dirs[i];
+      a.setXYZ(i, burst.origin.x + d.x * k, burst.origin.y + d.y * k - age * age * 0.4, burst.origin.z + d.z * k);
+    }
+    a.needsUpdate = true;
+    mat.opacity = 1 - age / 0.9;
+  });
+  return <points geometry={geo} material={mat} frustumCulled={false} />;
+}
+
+function HitBox({ onTap }: { onTap: (e: ThreeEvent<MouseEvent>) => void }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    if (ref.current) ref.current.position.set(charState.position.x, charState.position.y + 0.95, charState.position.z);
+  });
+  return (
+    <mesh
+      ref={ref}
+      onClick={onTap}
+      onPointerOver={() => (document.body.style.cursor = "pointer")}
+      onPointerOut={() => (document.body.style.cursor = "")}
+    >
+      <capsuleGeometry args={[0.38, 1.1, 4, 8]} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+    </mesh>
+  );
+}
+
+/**
+ * The guide: reads the scroll choreography, decides locomotion and gestures,
+ * blends poses, drives the face (talking jaw, smile, brows, lids) and fingers,
+ * and handles the tap-to-high-five interaction. With `showBody={false}` it
+ * still runs as the "brain" for an external GLB avatar (see AvatarModel).
+ */
+export default function Character({ interactive = true, showBody = true }: { interactive?: boolean; showBody?: boolean }) {
   const rig = useMemo(() => buildCharacter(), []);
   const shadowTex = useMemo(() => makeShadowTexture(), []);
   const shadowRef = useRef<THREE.Mesh>(null);
   const camera = useThree((s) => s.camera);
   const clock = useThree((s) => s.clock);
+  const size = useThree((s) => s.size);
   const isFine = useMemo(() => window.matchMedia("(pointer: fine)").matches, []);
 
   const st = useRef({
@@ -69,22 +162,29 @@ export default function Character({ interactive = true }: { interactive?: boolea
     phase: 0,
     airborne: false,
     landAt: -10,
-    introDoneAt: -1,
     nextBlink: 2,
     blinkAt: -1,
     headX: 0,
     headY: 0,
+    jaw: 0,
+    smile: 0,
+    brow: 0,
+    contactDone: true,
     loco: { idle: 1, walk: 0, run: 0, fly: 0, float: 0 } as Record<LocoName, number>,
     gest: Object.fromEntries(GESTURE_NAMES.map((n) => [n, 0])) as Record<GestureName, number>,
     acc: Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]])) as Record<Joint, number[]>,
     gacc: Object.fromEntries(JOINTS.map((j) => [j, [0, 0, 0]])) as Record<Joint, number[]>,
     gw: Object.fromEntries(JOINTS.map((j) => [j, 0])) as Record<Joint, number>,
+    curl: { l: [...RELAXED], r: [...RELAXED] },
   });
 
-  useEffect(() => () => {
-    rig.dispose();
-    shadowTex.dispose();
-  }, [rig, shadowTex]);
+  useEffect(
+    () => () => {
+      rig.dispose();
+      shadowTex.dispose();
+    },
+    [rig, shadowTex],
+  );
 
   useFrame((state, rawDt) => {
     const dt = Math.max(1e-4, Math.min(rawDt, 1 / 20));
@@ -94,14 +194,7 @@ export default function Character({ interactive = true }: { interactive?: boolea
 
     // ------------------------------------------------------------ target position
     s.target.set(sample.char[0], sample.char[1], sample.char[2]);
-    if (live.intro < 1) {
-      const k = easeInOutCubic(live.intro);
-      s.target.lerpVectors(ENTRY, s.target, k);
-    } else if (s.introDoneAt < 0) {
-      s.introDoneAt = t;
-    }
-
-    // Large jumps (e.g. menu navigation) are hidden by portal travel.
+    if (live.intro < 1) s.target.lerpVectors(ENTRY, s.target, easeInOutCubic(live.intro));
     if (s.pos.distanceTo(s.target) > 70) s.pos.copy(s.target);
 
     s.prev.copy(s.pos);
@@ -115,12 +208,24 @@ export default function Character({ interactive = true }: { interactive?: boolea
     const hSpeed = Math.hypot(vx, vz);
     s.speed = damp(s.speed, hSpeed, 8, dt);
 
-    // Direction of travel: from actual motion, or from the target path.
     const tdx = s.target.x - s.prevTarget.x;
     const tdz = s.target.z - s.prevTarget.z;
     if (hSpeed > 0.25) s.travelYaw = Math.atan2(vx, vz);
     else if (Math.hypot(tdx, tdz) > 0.002) s.travelYaw = Math.atan2(tdx, tdz);
     s.prevTarget.copy(s.target);
+
+    // ------------------------------------------------------------ which gesture?
+    const hfAge = t - live.highFiveAt;
+    const highFiving = hfAge < HIGH_FIVE_DURATION;
+    const director = live.gesture && DIRECTOR_GESTURES.has(live.gesture) && live.story < 0.3 ? (live.gesture as GestureName) : null;
+    const airborne = s.pos.y > 0.22;
+
+    let active: GestureName | null = null;
+    const g = ACTION_TO_GESTURE[sample.action];
+    if (g && s.speed < (g === "sitType" ? 0.45 : 1.0) && !airborne) active = g;
+    if ((g === "holo" || g === "point") && airborne && s.speed < 1.2) active = g;
+    if (director && s.speed < 1.0) active = director;
+    if (highFiving) active = active === "sitType" ? "wave" : "highFive";
 
     // ------------------------------------------------------------ facing
     let yawTarget = s.travelYaw;
@@ -129,12 +234,12 @@ export default function Character({ interactive = true }: { interactive?: boolea
       if (sample.face === "camera") yawTarget = toCam;
       else if (typeof sample.face === "number") yawTarget = sample.face;
     }
+    if ((highFiving && active === "highFive") || (director && s.speed < 1)) yawTarget = toCam;
     if (live.intro < 1 && live.intro > 0) yawTarget = s.travelYaw;
     const yawErr = Math.abs(angleDelta(s.yaw, yawTarget));
-    s.yaw = dampAngle(s.yaw, yawTarget, s.speed > 2 ? 9 : 5.5, dt);
+    s.yaw = dampAngle(s.yaw, yawTarget, s.speed > 2 ? 9 : highFiving ? 10 : 5.5, dt);
 
     // ------------------------------------------------------------ locomotion state
-    const airborne = s.pos.y > 0.22;
     if (s.airborne && !airborne) s.landAt = t;
     s.airborne = airborne;
 
@@ -147,7 +252,7 @@ export default function Character({ interactive = true }: { interactive?: boolea
       const run = smoothstep(3.0, 4.6, s.speed);
       let walk = smoothstep(0.1, 0.5, s.speed) * (1 - run);
       const sitting = sample.action === "sitType" && s.speed < 0.5;
-      if (yawErr > 0.35 && !sitting) walk = Math.max(walk, 0.4 * (1 - run)); // step while turning
+      if (yawErr > 0.35 && !sitting) walk = Math.max(walk, 0.4 * (1 - run));
       lt.run = run;
       lt.walk = walk;
       lt.idle = Math.max(0, 1 - run - walk);
@@ -160,25 +265,16 @@ export default function Character({ interactive = true }: { interactive?: boolea
       s.phase += (effSpeed / stride) * Math.PI * 2 * dt;
     }
 
-    // ------------------------------------------------------------ gestures
-    let active: GestureName | null = null;
-    const g = ACTION_TO_GESTURE[sample.action];
-    if (g && s.speed < (g === "sitType" ? 0.45 : 1.0) && !airborne) active = g;
-    if (g === "holo" && airborne && s.speed < 1.2) active = "holo";
-    if (g === "point" && airborne && s.speed < 1.2) active = "point";
-    if (s.introDoneAt > 0 && t - s.introDoneAt < 2.8 && live.story < 0.3) active = "wave";
-    if (t - live.pokedAt < 1.8) active = "poke";
     const landing = t - s.landAt < 0.4;
-
     for (const n of GESTURE_NAMES) {
       let target = n === active ? 1 : 0;
       if (n === "land") target = landing ? Math.sin(((t - s.landAt) / 0.4) * Math.PI) * 0.8 : 0;
-      const lambda = n === "sitType" ? 3.2 : n === "land" ? 20 : 5;
+      const lambda = n === "sitType" ? 3.2 : n === "land" ? 20 : n === "highFive" ? 14 : 5;
       s.gest[n] = damp(s.gest[n], target, lambda, dt);
     }
 
     // ------------------------------------------------------------ blend poses
-    const ctx: PoseContext = { t, phase: s.phase, side: sample.side };
+    const ctx: PoseContext = { t, phase: s.phase, side: sample.side, gt: t };
     const { acc, gacc, gw } = s;
     for (const j of JOINTS) {
       acc[j][0] = acc[j][1] = acc[j][2] = 0;
@@ -208,15 +304,33 @@ export default function Character({ interactive = true }: { interactive?: boolea
         acc[j][2] /= total;
       }
     }
+
     let gLift = 0;
     let gLiftW = 0;
+    let smileTarget = live.talk.smile;
+    const curlL = [0, 0, 0, 0, 0];
+    const curlR = [0, 0, 0, 0, 0];
+    let curlWL = 0;
+    let curlWR = 0;
+    const addCurl = (dst: number[], src: Curl, w: number) => {
+      for (let i = 0; i < 5; i++) dst[i] += src[i] * w;
+    };
     for (const n of GESTURE_NAMES) {
       const w = s.gest[n];
       if (w < 0.002) continue;
-      const p = GESTURES[n](ctx);
+      const p = GESTURES[n](n === "highFive" ? { ...ctx, gt: hfAge } : ctx);
       if (p.lift !== undefined) {
         gLift += p.lift * w;
         gLiftW += w;
+      }
+      if (p.smile !== undefined) smileTarget = Math.max(smileTarget, p.smile * w);
+      if (p.curl?.l) {
+        addCurl(curlL, p.curl.l, w);
+        curlWL += w;
+      }
+      if (p.curl?.r) {
+        addCurl(curlR, p.curl.r, w);
+        curlWR += w;
       }
       for (const key in p.rot) {
         const j = key as Joint;
@@ -232,7 +346,7 @@ export default function Character({ interactive = true }: { interactive?: boolea
 
     // Cursor-responsive head on desktop, when facing the visitor.
     const facingCam = 1 - smoothstep(0.5, 1.1, Math.abs(angleDelta(s.yaw, toCam)));
-    const lookK = isFine ? facingCam * (1 - Math.min(1, s.gest.sitType + s.gest.poke)) : 0;
+    const lookK = isFine ? facingCam * (1 - Math.min(1, s.gest.sitType + s.gest.highFive)) : 0;
     s.headY = damp(s.headY, live.pointer.x * 0.5 * lookK, 4, dt);
     s.headX = damp(s.headX, -live.pointer.y * 0.25 * lookK, 4, dt);
 
@@ -251,24 +365,83 @@ export default function Character({ interactive = true }: { interactive?: boolea
     }
     rig.joints.hips.position.y = HIP_HEIGHT + finalLift;
 
-    // Eyes: blink and follow the cursor.
+    // Fingers: relaxed by default, blended toward gesture curls.
+    for (let i = 0; i < 5; i++) {
+      const tl = curlWL > 0 ? RELAXED[i] * (1 - Math.min(1, curlWL)) + curlL[i] / Math.max(1, curlWL) : RELAXED[i];
+      const tr = curlWR > 0 ? RELAXED[i] * (1 - Math.min(1, curlWR)) + curlR[i] / Math.max(1, curlWR) : RELAXED[i];
+      s.curl.l[i] = damp(s.curl.l[i], tl, 12, dt);
+      s.curl.r[i] = damp(s.curl.r[i], tr, 12, dt);
+    }
+    applyCurl(rig.hands.l, s.curl.l);
+    applyCurl(rig.hands.r, s.curl.r);
+
+    // ------------------------------------------------------------ face
+    const talking = live.talk.speaking;
+    const syll = Math.abs(Math.sin(t * 13.7) * 0.6 + Math.sin(t * 7.3 + 1.1) * 0.4);
+    const jawTarget = talking
+      ? (0.05 + 0.2 * syll) * (0.6 + 0.4 * live.talk.level)
+      : highFiving && hfAge > 0.3 && hfAge < 0.8
+        ? 0.12
+        : 0;
+    s.jaw = damp(s.jaw, jawTarget, 18, dt);
+    s.smile = damp(s.smile, Math.min(1, smileTarget), 6, dt);
+    s.brow = damp(s.brow, Math.max(live.talk.brow, highFiving ? 0.8 : 0), 8, dt);
+    const { face } = rig;
+    face.jaw.rotation.x = s.jaw;
+    face.corners.forEach((c, i) => {
+      const side = i === 0 ? 1 : -1;
+      c.position.set((0.017 + 0.004 * s.smile) * side, 0.048 + 0.005 * s.smile - s.jaw * 0.02, 0.108 - 0.002 * s.smile);
+    });
+    face.cheeks.forEach((c, i) => {
+      c.position.set((0.045 + 0.002 * s.smile) * (i === 0 ? 1 : -1), 0.078 + 0.005 * s.smile, 0.092);
+      c.scale.setScalar(1 + 0.12 * s.smile);
+    });
+    face.brows.forEach((b, i) => {
+      b.position.y = 0.141 + 0.006 * s.brow;
+      b.position.z = 0.11;
+      b.rotation.z = (i === 0 ? 1 : -1) * 0.12 * s.brow;
+    });
+
+    // Blink with real lids; eyes narrow slightly when smiling.
     if (t > s.nextBlink) {
       s.blinkAt = t;
       s.nextBlink = t + 2.2 + Math.random() * 3.5;
     }
-    const bt = (t - s.blinkAt) / 0.14;
-    const lid = bt >= 0 && bt <= 1 ? 1 - Math.sin(bt * Math.PI) * 0.92 : 1;
-    rig.eyes.forEach((e) => (e.scale.y = lid));
+    const bt = (t - s.blinkAt) / 0.15;
+    const blink = bt >= 0 && bt <= 1 ? Math.sin(bt * Math.PI) : 0;
+    const squint = s.smile * 0.25;
+    face.lids.forEach((l) => (l.rotation.x = -0.95 + (blink + squint * 0.5) * 2.3));
+    face.lowerLids.forEach((l) => (l.rotation.x = 1.1 - squint * 0.8));
     rig.irises.forEach((ir) => {
-      ir.position.x = clamp(live.pointer.x * lookK, -1, 1) * 0.004;
-      ir.position.y = clamp(live.pointer.y * lookK, -1, 1) * 0.003;
+      ir.position.x = clamp(live.pointer.x * lookK, -1, 1) * 0.0035;
+      ir.position.y = clamp(live.pointer.y * lookK, -1, 1) * 0.0028;
     });
+
+    // ------------------------------------------------------------ high-five impact
+    if (highFiving && hfAge >= HIGH_FIVE_CONTACT && !s.contactDone) {
+      s.contactDone = true;
+      rig.joints.rWrist.updateWorldMatrix(true, false);
+      rig.joints.rWrist.getWorldPosition(burst.origin);
+      burst.origin.y += 0.06;
+      burst.t = t;
+      live.shakeAt = t;
+      audio.play("highfive");
+    }
 
     rig.root.position.copy(s.pos);
     rig.root.rotation.y = s.yaw;
-    // Never let the lens pass through the body during fast camera moves.
     HEAD.set(s.pos.x, s.pos.y + 1.1, s.pos.z);
-    rig.root.visible = camera.position.distanceTo(HEAD) > 1.0;
+    const nearLens = camera.position.distanceTo(HEAD) <= 1.0;
+    rig.root.visible = showBody && !nearLens;
+
+    // Head position on screen, for the speech bubble.
+    rig.root.updateMatrixWorld();
+    rig.joints.head.getWorldPosition(PROJ);
+    PROJ.y += 0.3;
+    PROJ.project(camera);
+    live.headScreen.x = (PROJ.x * 0.5 + 0.5) * size.width;
+    live.headScreen.y = (-PROJ.y * 0.5 + 0.5) * size.height;
+    live.headScreen.visible = PROJ.z < 1 && Math.abs(PROJ.x) < 1.1 && !nearLens;
 
     if (shadowRef.current) {
       shadowRef.current.position.set(s.pos.x, 0.012, s.pos.z);
@@ -278,33 +451,41 @@ export default function Character({ interactive = true }: { interactive?: boolea
       shadowRef.current.scale.set(sc, sc, sc);
     }
 
+    let dom: LocoName = "idle";
+    for (const n of LOCOS) if (s.loco[n] > s.loco[dom]) dom = n;
+    live.arrived = live.intro >= 1 && s.speed < 0.25 && yawErr < 0.4;
     charState.position.copy(s.pos);
     charState.speed = s.speed;
+    charState.yaw = s.yaw;
+    charState.loco = dom;
+    charState.gesture = active;
+    charState.jaw = s.jaw;
+    charState.smile = s.smile;
+    charState.blink = blink;
   });
 
-  const onPoke = (e: ThreeEvent<PointerEvent>) => {
+  const onTap = (e: ThreeEvent<MouseEvent>) => {
     if (!interactive) return;
     e.stopPropagation();
-    live.pokedAt = clock.elapsedTime;
+    const t = clock.elapsedTime;
+    if (t - live.highFiveAt < HIGH_FIVE_DURATION * 0.8) return;
+    live.highFiveAt = t;
+    st.current.contactDone = false;
+    audio.play("poke");
+    reactToHighFive();
   };
 
   return (
     <>
-      <primitive
-        object={rig.root}
-        onPointerDown={onPoke}
-        onClick={(e: ThreeEvent<MouseEvent>) => {
-          if (!interactive) return;
-          e.stopPropagation();
-          audio.play("poke");
-        }}
-        onPointerOver={() => interactive && (document.body.style.cursor = "pointer")}
-        onPointerOut={() => (document.body.style.cursor = "")}
-      />
-      <mesh ref={shadowRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
-        <planeGeometry args={[1.3, 1.3]} />
-        <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={0.85} />
-      </mesh>
+      <primitive object={rig.root} />
+      <HitBox onTap={onTap} />
+      <HighFiveBurst />
+      {showBody && (
+        <mesh ref={shadowRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <planeGeometry args={[1.3, 1.3]} />
+          <meshBasicMaterial map={shadowTex} transparent depthWrite={false} opacity={0.85} />
+        </mesh>
+      )}
     </>
   );
 }
