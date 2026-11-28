@@ -53,7 +53,10 @@ Use even, diffuse light (overcast daylight or a softbox), a plain background, an
 
 - **Arrival:** after walking in, the character stands in a "Follow me — let's go!" stance (text only, no voice).
 - **First tap or click:** he introduces himself with a hand on his chest, and a card shows the profile photo with "Hi! I'm Shivam Raval — Sr. Android Developer."
-- **More taps:** a high five with a clap sound, sparks and a small camera shake.
+- **Every tap:** the screen cracks like glass at the tap point (with flying shards), the page shakes, and a glass-smash sound plays.
+- **More taps:** a high five with a clap sound and sparks.
+- **Gateways:** as he approaches each world, he conjures a spinning spark-ring gateway (left hand raised with two gold rings, right hand circling). It opens, he steps through, and it closes behind him.
+- **Finale:** he waves goodbye, then floats with arms spread. The green gem amulet on his chest opens and glows, a mandala of glowing ghost arms turns around him, and the screen fills with green energy rings.
 - **Drag** (or swipe sideways on touch) to look around. The view resists at the edges and springs back after a moment.
 - **Pinch** (or Ctrl/⌘ + scroll, or a trackpad pinch) to zoom.
 - **Scroll** to travel through the story. Scrolling on the entry screen skips straight in.

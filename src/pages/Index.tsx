@@ -4,6 +4,8 @@ import ScrollController from "@/components/animation/ScrollController";
 import LoadingGate from "@/components/experience/LoadingGate";
 import SpeechBubble from "@/components/experience/SpeechBubble";
 import GestureHint from "@/components/experience/GestureHint";
+import ScreenSmash from "@/components/experience/ScreenSmash";
+import FinaleOverlay from "@/components/experience/FinaleOverlay";
 import TopNav from "@/components/navigation/TopNav";
 import SceneRail from "@/components/navigation/SceneRail";
 import AudioDock from "@/components/audio/AudioDock";
@@ -104,6 +106,8 @@ const Index = () => {
       <AudioDock />
       <SpeechBubble enabled={immersive} />
       <GestureHint enabled={immersive} />
+      <ScreenSmash />
+      <FinaleOverlay enabled={immersive} />
 
       <main
         id="main"

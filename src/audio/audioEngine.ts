@@ -222,7 +222,7 @@ class AudioEngine {
     if (!g || !this.prefs.sfx || !this.started || g.ctx.state !== "running") return;
     // Throttle identical sounds so rapid interactions never stack up.
     const now = performance.now();
-    const minGap = name === "hover" ? 70 : name === "type" ? 30 : name === "transition" || name === "portal" ? 900 : 40;
+    const minGap = name === "hover" ? 70 : name === "type" ? 30 : name === "transition" || name === "portal" || name === "spark" ? 900 : name === "mystic" ? 4000 : 40;
     if (now - (this.lastPlayed.get(name) ?? 0) < minGap) return;
     this.lastPlayed.set(name, now);
     playSfx(g, name);

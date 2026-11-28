@@ -8,10 +8,10 @@ export default function GestureHint({ enabled }: { enabled: boolean }) {
   const entered = useUi((s) => s.entered);
   const greeted = useUi((s) => s.greetingDone);
   const [show, setShow] = useState(false);
-  const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  const [touch] = useState(() => typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches);
 
   useEffect(() => {
-    if (!enabled || !entered || !greeted) return;
+    if (!enabled || !entered || !greeted || touch) return; // touch tips live in the speech bubble
     const appear = window.setTimeout(() => setShow(true), 1200);
     const hide = window.setTimeout(() => setShow(false), 12000);
     const off = () => setShow(false);
@@ -23,7 +23,7 @@ export default function GestureHint({ enabled }: { enabled: boolean }) {
       clearInterval(poll);
       window.removeEventListener("portfolio:gesture", off);
     };
-  }, [enabled, entered, greeted]);
+  }, [enabled, entered, greeted, touch]);
 
   const items = touch
     ? [

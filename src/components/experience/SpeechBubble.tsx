@@ -33,6 +33,7 @@ export default function SpeechBubble({ enabled }: { enabled: boolean }) {
   const bubble = useUi((s) => s.bubble);
   const ref = useRef<HTMLDivElement>(null);
   const [typed, setTyped] = useState("");
+  const [touchTips] = useState(() => window.matchMedia("(pointer: coarse)").matches);
 
   useEffect(() => {
     if (!bubble) return;
@@ -123,7 +124,7 @@ export default function SpeechBubble({ enabled }: { enabled: boolean }) {
             )}
             {bubble.cta && !bubble.intro && (
               <span className="mt-2 flex items-center gap-1.5 text-[11px] text-black/55">
-                <Hand size={12} aria-hidden /> Tap me ✋
+                <Hand size={12} aria-hidden /> {touchTips ? "Tap me · swipe sideways · pinch to zoom" : "Tap me ✋"}
               </span>
             )}
             <span data-tail className="absolute -bottom-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-b border-r border-white/15 bg-white" aria-hidden />

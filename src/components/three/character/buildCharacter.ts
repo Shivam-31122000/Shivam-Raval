@@ -27,8 +27,16 @@ export interface Face {
   cheeks: THREE.Object3D[];
 }
 
+export interface Amulet {
+  lidTop: THREE.Object3D;
+  lidBottom: THREE.Object3D;
+  gem: THREE.MeshStandardMaterial;
+  halo: THREE.Mesh;
+}
+
 export interface CharacterRig {
   root: THREE.Group;
+  amulet: Amulet;
   joints: Record<Joint, THREE.Object3D>;
   eyes: THREE.Object3D[];
   irises: THREE.Object3D[];
@@ -152,6 +160,8 @@ export function buildCharacter(): CharacterRig {
   const watchFace = m(new THREE.MeshStandardMaterial({ color: "#1d2b3c", roughness: 0.2, metalness: 0.4 }));
   const band = m(new THREE.MeshStandardMaterial({ color: "#0c0c0c", roughness: 0.6 }));
   const button = m(new THREE.MeshStandardMaterial({ color: "#fafafa", roughness: 0.3 }));
+  const gold = m(new THREE.MeshStandardMaterial({ color: "#d6a24a", metalness: 1, roughness: 0.28 }));
+  const gemMat = m(new THREE.MeshStandardMaterial({ color: "#0e5a33", emissive: "#2bff8f", emissiveIntensity: 0.15, roughness: 0.15, metalness: 0.2 }));
 
   type V3 = [number, number, number];
   const mesh = (geo: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D, pos?: V3, scale?: V3, rot?: V3) => {
@@ -210,6 +220,36 @@ export function buildCharacter(): CharacterRig {
   const btnGeo = sphere(0.0048, 8, 6);
   [0.15, 0.07, -0.01, -0.09, -0.17].forEach((y) => mesh(btnGeo, button, chest, [0, y, 0.127]));
   mesh(g(new THREE.BoxGeometry(0.075, 0.085, 0.004)), shirtShade, chest, [0.08, 0.11, 0.121], undefined, [0.08, 0.18, 0]);
+  // Amulet: a green gem behind two gold lids that open for the finale.
+  const amuletRoot = joint(chest, [0, 0.185, 0.132]);
+  mesh(g(new THREE.TorusGeometry(0.026, 0.0045, 8, 28)), gold, amuletRoot);
+  mesh(g(new THREE.CylinderGeometry(0.026, 0.026, 0.005, 28)), gold, amuletRoot, [0, 0, -0.004], undefined, [Math.PI / 2, 0, 0]);
+  mesh(sphere(0.0125, 18, 14), gemMat, amuletRoot, [0, 0, 0.002]);
+  const lidGeoA = sphere(0.0145, 18, 8, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  const lidTop = joint(amuletRoot, [0, 0, 0.002]);
+  mesh(lidGeoA, gold, lidTop);
+  const lidBottom = joint(amuletRoot, [0, 0, 0.002]);
+  mesh(lidGeoA, gold, lidBottom, undefined, undefined, [Math.PI, 0, 0]);
+  // Lids sit closed over the gem's front: rotate the caps forward.
+  lidTop.rotation.x = 1.35;
+  lidBottom.rotation.x = -1.35;
+  const haloTex = (() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d")!;
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, "rgba(120,255,180,1)");
+    gr.addColorStop(0.3, "rgba(40,255,140,0.5)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = gr;
+    x.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c);
+    disposables.push(t);
+    return t;
+  })();
+  const haloMat = m(new THREE.MeshBasicMaterial({ map: haloTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  const halo = mesh(g(new THREE.PlaneGeometry(0.5, 0.5)), haloMat, amuletRoot, [0, 0, 0.01]);
+
   // collar + open neck
   mesh(g(new THREE.TorusGeometry(0.066, 0.015, 8, 28)), shirt, chest, [0, 0.27, -0.005], [1.05, 1, 0.92], [Math.PI / 2 + 0.3, 0, 0]);
   mesh(g(new THREE.BoxGeometry(0.065, 0.055, 0.008)), shirt, chest, [0.038, 0.252, 0.075], undefined, [-0.45, 0.35, -0.55]);
@@ -337,6 +377,13 @@ export function buildCharacter(): CharacterRig {
       mesh(fingerTip, skin, mid, [0, -0.013 * len, 0], [1, len, 1]);
       fingers.push({ base: b, mid });
     });
+    // Two gold rings on the left hand (index + middle) for spell-casting.
+    if (side === 1) {
+      [1, 2].forEach((fi) => {
+        const ring = mesh(g(new THREE.TorusGeometry(0.0092, 0.0022, 6, 18)), gold, fingers[fi].base, [0, -0.01, 0], undefined, [Math.PI / 2, 0, 0]);
+        ring.name = "ring";
+      });
+    }
     return { fingers, side };
   };
 
@@ -383,6 +430,7 @@ export function buildCharacter(): CharacterRig {
 
   return {
     root,
+    amulet: { lidTop, lidBottom, gem: gemMat, halo },
     joints,
     eyes,
     irises,

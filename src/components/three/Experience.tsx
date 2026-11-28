@@ -81,7 +81,7 @@ export default function Experience({ quality, reducedMotion }: { quality: Exclud
 
       {PORTALS_Z.map((z, i) => (
         <StageGate key={z} z={z} range={60}>
-          <Portal position={[0, 2.6, z]} color={SCENES[i + 1].accent} />
+          <Portal position={[0, 2.6, z]} color={SCENES[i + 1].accent} sparks={q.detail ? 420 : 200} />
         </StageGate>
       ))}
 

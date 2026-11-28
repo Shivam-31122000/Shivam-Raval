@@ -207,7 +207,7 @@ export default function CameraRig({ drift = true }: { drift?: boolean }) {
     // Short impact shake (high five).
     const shake = t - live.shakeAt;
     if (shake >= 0 && shake < 0.3) {
-      const k = (1 - shake / 0.3) * 0.035;
+      const k = (1 - shake / 0.3) * 0.09;
       camera.position.x += (Math.random() - 0.5) * k;
       camera.position.y += (Math.random() - 0.5) * k;
     }
@@ -220,7 +220,7 @@ export default function CameraRig({ drift = true }: { drift?: boolean }) {
     // Off-axis lens shift (NDC). Desktop: beside the panel; portrait: above it.
     const wide = aspect >= 0.9;
     const fx = wide ? sample.frame[0] * smoothstep(0.9, 1.3, aspect) : 0;
-    const fy = wide ? sample.frame[1] : 0.3;
+    const fy = wide ? sample.frame[1] : 0.36;
     s.shiftX = damp(s.shiftX, fx, 3, dt);
     s.shiftY = damp(s.shiftY, fy, 3, dt);
     const pm = camera.projectionMatrix.elements;

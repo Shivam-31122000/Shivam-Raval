@@ -16,7 +16,10 @@ export type SfxName =
   | "toggle"
   | "enter"
   | "highfive"
-  | "type";
+  | "type"
+  | "smash"
+  | "spark"
+  | "mystic";
 
 const vary = (v: number, amount = 0.04) => v * (1 + (Math.random() * 2 - 1) * amount);
 
@@ -135,6 +138,25 @@ export function playSfx(g: AudioGraph, name: SfxName) {
       );
       break;
     }
+    case "smash": {
+      // Glass breaking: sharp crack, a low hit, then a scatter of tinkles.
+      noiseSweep(g, { from: 5200, to: 2400, dur: 0.12, gain: 0.55, q: 0.7 });
+      tone(g, { from: 120, to: 45, dur: 0.25, gain: 0.45 });
+      for (let i = 0; i < 9; i++) {
+        tone(g, { type: "sine", from: 2200 + Math.random() * 4200, dur: 0.18 + Math.random() * 0.25, gain: 0.05, start: 0.04 + Math.random() * 0.45, reverb: 0.5 });
+      }
+      break;
+    }
+    case "spark":
+      // Portal ignition: crackling sparks with a rising hum.
+      for (let i = 0; i < 6; i++) noiseSweep(g, { from: 3000 + i * 600, to: 7000, dur: 0.06, gain: 0.12, q: 3, start: i * 0.05 });
+      tone(g, { type: "sawtooth", from: 90, to: 220, dur: 0.9, gain: 0.05, attack: 0.2, reverb: 0.6 });
+      break;
+    case "mystic":
+      // Finale: shimmering chord swelling into reverb.
+      [293.66, 440, 587.33, 880, 1174.66].forEach((f, i) => tone(g, { type: "triangle", from: f, dur: 2.6, gain: 0.05, start: i * 0.09, attack: 0.4, reverb: 0.9 }));
+      noiseSweep(g, { from: 200, to: 6000, dur: 2.2, gain: 0.06, q: 0.6, reverb: 0.8 });
+      break;
     case "type":
       tone(g, { type: "square", from: vary(1200, 0.15), dur: 0.015, gain: 0.025 });
       break;

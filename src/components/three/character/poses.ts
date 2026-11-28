@@ -486,6 +486,51 @@ export function talk({ t }: PoseContext): Pose {
   };
 }
 
+/**
+ * Conjuring a gateway: the left hand holds two fingers up (rings), the right
+ * hand sweeps fast circles in front of it. Upper body only, so it blends
+ * over walking or running.
+ */
+export function conjure({ t }: PoseContext): Pose {
+  const c = Math.cos(t * 9);
+  const sn = Math.sin(t * 9);
+  return {
+    smile: 0.2,
+    rot: {
+      chest: [0.02, 0.15, 0],
+      head: [-0.05, 0.1, 0],
+      lShoulder: [-1.25, 0, 0.18],
+      lElbow: [-0.55, 0, 0],
+      lWrist: [0.2, 0.4, 0],
+      rShoulder: [-1.2 + sn * 0.22, 0, -0.32 + c * 0.22],
+      rElbow: [-0.75 + c * 0.15, 0, 0],
+      rWrist: [0.1, -0.3, sn * 0.3],
+    },
+    curl: { l: [0.7, 0, 0, 1, 1], r: [0.15, 0.2, 0.25, 0.3, 0.35] },
+  };
+}
+
+/** Finale: arms spread wide, palms out, channelling energy. */
+export function finale({ t }: PoseContext): Pose {
+  const pulse = Math.sin(t * 2.2) * 0.06;
+  return {
+    smile: 0.6,
+    lift: 0.02 + Math.sin(t * 1.6) * 0.015,
+    rot: {
+      spine: [-0.08, 0, 0],
+      chest: [-0.12, 0, 0],
+      head: [-0.18, 0, 0],
+      lShoulder: [-0.9, 0, 1.15 + pulse],
+      rShoulder: [-0.9, 0, -1.15 - pulse],
+      lElbow: [-0.25, 0, 0],
+      rElbow: [-0.25, 0, 0],
+      lWrist: [-0.5, 0.4, 0],
+      rWrist: [-0.5, -0.4, 0],
+    },
+    curl: { l: [0, 0, 0, 0, 0], r: [0, 0, 0, 0, 0] },
+  };
+}
+
 export type GestureName =
   | "wave"
   | "goodbye"
@@ -501,7 +546,9 @@ export type GestureName =
   | "highFive"
   | "chest"
   | "beckon"
-  | "talk";
+  | "talk"
+  | "conjure"
+  | "finale";
 
 export const GESTURES: Record<GestureName, (ctx: PoseContext) => Pose> = {
   wave: (ctx) => wave(ctx),
@@ -519,6 +566,8 @@ export const GESTURES: Record<GestureName, (ctx: PoseContext) => Pose> = {
   chest,
   beckon,
   talk,
+  conjure,
+  finale,
 };
 
 export type LocoName = "idle" | "walk" | "run" | "fly" | "float";

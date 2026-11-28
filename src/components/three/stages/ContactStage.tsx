@@ -35,7 +35,7 @@ function Stream({ count }: { count: number }) {
 export default function ContactStage({ detail }: { detail: boolean }) {
   return (
     <group>
-      <Portal position={[PORTAL.x, PORTAL.y, PORTAL.z]} radius={4.6} color="#3ddc84" fadeNear={0.001} intensity={1.4} />
+      <Portal position={[PORTAL.x, PORTAL.y, PORTAL.z]} radius={4.6} color="#3ddc84" sparkColor="#7dffb8" alwaysOpen sparks={detail ? 700 : 320} intensity={1.3} />
       <mesh position={[PORTAL.x, PORTAL.y, PORTAL.z - 0.2]}>
         <circleGeometry args={[4.4, 64]} />
         <meshBasicMaterial color="#d9ffe9" transparent opacity={0.12} toneMapped={false} depthWrite={false} />

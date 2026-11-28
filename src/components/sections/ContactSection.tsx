@@ -86,6 +86,12 @@ export default function ContactSection({ immersive }: { immersive: boolean }) {
           </button>
         </footer>
       </div>
+      {/* Room for the finale to play out in the open. */}
+      {immersive && (
+        <div className="flex h-[95vh] items-end justify-center pb-28 lg:h-[45vh] lg:pb-10" aria-hidden>
+          <p className="mono text-center text-[11px] uppercase tracking-[0.35em] text-[#7dffb8]/70">✦ Thanks for travelling with me ✦</p>
+        </div>
+      )}
     </section>
   );
 }

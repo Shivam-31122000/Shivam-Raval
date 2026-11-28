@@ -19,7 +19,8 @@ export type Action =
   | "holo"
   | "celebrate"
   | "goodbye"
-  | "sitType";
+  | "sitType"
+  | "finale";
 
 /** `camera` faces the lens, `path` faces the direction of travel, a number is a fixed world yaw. */
 export type Face = "camera" | "path" | number;
@@ -104,7 +105,9 @@ export const KEYS: Key[] = [
   { s: 6.06, char: [0, 0, -255], cam: [1, 2, -248.5], look: [0, 1.3, -258], face: "path" },
   { s: 6.38, char: [0, 0, -265.5], cam: [0, 2.6, -255.5], look: [0, 2.8, -272], face: "path", frame: R },
   { s: 6.62, char: [0, 0, -267], cam: [0, 1.8, -259.6], look: [0, 1.6, -268], face: "camera", action: "goodbye", stop: true, frame: R },
-  { s: 7.0, char: [0, 0, -267], cam: [0, 2.0, -259], look: [0, 1.7, -268], face: "camera", action: "goodbye", stop: true, frame: R },
+  { s: 6.82, char: [0, 0, -267], cam: [0, 1.9, -259.4], look: [0, 1.65, -268], face: "camera", action: "goodbye", stop: true, frame: R },
+  // Finale: the amulet opens and the multiverse of hands unfolds.
+  { s: 7.0, char: [0, 0.15, -267], cam: [0, 2.0, -258.6], look: [0, 1.7, -268], face: "camera", action: "finale", stop: true, frame: [0.2, 0] },
 ];
 
 export interface Sample {
