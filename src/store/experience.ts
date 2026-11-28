@@ -40,6 +40,8 @@ export interface Bubble {
   text: string;
   /** Show the "see my journey" call to action under the text. */
   cta?: boolean;
+  /** Show Shivam's photo with the introduction. */
+  intro?: boolean;
 }
 
 export interface UiState {

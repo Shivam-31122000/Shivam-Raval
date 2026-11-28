@@ -6,6 +6,7 @@ import { projects, playImage } from "@/data/projects";
 import { getUi, useUi } from "@/store/experience";
 import { coverTexture, getRoundedMask, loadTexture } from "../utils/textures";
 import { audio } from "@/audio/audioEngine";
+import { stageLight } from "../envState";
 
 const PHONE = new THREE.Vector3(1.1, 2.15, -186.8);
 const SCREEN_W = 1.42;
@@ -20,7 +21,6 @@ function Phone() {
   const group = useRef<THREE.Group>(null);
   const front = useRef<THREE.MeshBasicMaterial>(null);
   const back = useRef<THREE.MeshBasicMaterial>(null);
-  const light = useRef<THREE.PointLight>(null);
   const active = useUi((s) => s.activeProject);
   const st = useRef({ slide: 0, lastSwap: 0, fade: 1, pending: null as THREE.Texture | null, project: -1 });
   const accent = useMemo(() => new THREE.Color(), []);
@@ -78,10 +78,7 @@ function Phone() {
       group.current.rotation.y = -0.22 + Math.sin(t * 0.35) * 0.06;
       group.current.rotation.x = Math.sin(t * 0.5) * 0.02;
     }
-    if (light.current && p) {
-      accent.set(p.accent);
-      light.current.color.lerp(accent, 0.08);
-    }
+    if (p) stageLight.color.lerp(accent.set(p.accent), 0.08);
   });
 
   return (
@@ -107,7 +104,6 @@ function Phone() {
         <planeGeometry args={[1.9, 3.55]} />
         <meshBasicMaterial color="#a78bfa" transparent opacity={0.06} toneMapped={false} depthWrite={false} />
       </mesh>
-      <pointLight ref={light} position={[0, 0, 1.2]} intensity={6} distance={6} color="#a78bfa" />
     </group>
   );
 }
@@ -192,7 +188,6 @@ export default function ProjectsStage({ detail }: { detail: boolean }) {
       {(detail ? projects : projects.slice(0, 6)).map((_, i, arr) => (
         <AppIcon key={i} index={i} count={arr.length} />
       ))}
-      <pointLight position={[-2, 4, -183]} color="#a78bfa" intensity={10} distance={14} />
     </group>
   );
 }

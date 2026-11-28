@@ -131,24 +131,22 @@ export function buildCharacter(): CharacterRig {
   const g = <T extends THREE.BufferGeometry>(geo: T) => (geometries.push(geo), geo);
   const m = <T extends THREE.Material>(mat: T) => (materials.push(mat), mat);
 
-  const skin = m(
-    new THREE.MeshPhysicalMaterial({ color: "#b07656", roughness: 0.52, sheen: 0.5, sheenColor: new THREE.Color("#ffc6a5"), sheenRoughness: 0.55, clearcoat: 0.08, clearcoatRoughness: 0.6 }),
-  );
+  const skin = m(new THREE.MeshStandardMaterial({ color: "#b37a5a", roughness: 0.55 }));
   const skinDark = m(new THREE.MeshStandardMaterial({ color: "#8f5a40", roughness: 0.6 }));
-  const hair = m(new THREE.MeshPhysicalMaterial({ color: "#120d0a", roughness: 0.62, sheen: 0.6, sheenColor: new THREE.Color("#4a3a30") }));
+  const hair = m(new THREE.MeshStandardMaterial({ color: "#16100c", roughness: 0.6 }));
   const beard = m(new THREE.MeshStandardMaterial({ color: "#241810", roughness: 0.95, side: THREE.DoubleSide }));
-  const shirt = m(new THREE.MeshPhysicalMaterial({ color: "#f1f2f5", roughness: 0.78, sheen: 0.4, sheenColor: new THREE.Color("#ffffff") }));
+  const shirt = m(new THREE.MeshStandardMaterial({ color: "#f1f2f5", roughness: 0.78 }));
   const shirtShade = m(new THREE.MeshStandardMaterial({ color: "#dde1e8", roughness: 0.85 }));
   const trousers = m(new THREE.MeshStandardMaterial({ color: "#1b2130", roughness: 0.85 }));
-  const shoes = m(new THREE.MeshPhysicalMaterial({ color: "#22160e", roughness: 0.35, clearcoat: 0.6 }));
+  const shoes = m(new THREE.MeshStandardMaterial({ color: "#22160e", roughness: 0.35 }));
   const belt = m(new THREE.MeshStandardMaterial({ color: "#0f0f10", roughness: 0.45 }));
   const metal = m(new THREE.MeshStandardMaterial({ color: "#d6d9de", metalness: 1, roughness: 0.2 }));
-  const lens = m(new THREE.MeshPhysicalMaterial({ color: "#b4c8da", transparent: true, opacity: 0.16, roughness: 0.04, metalness: 0.1 }));
+  const lens = m(new THREE.MeshStandardMaterial({ color: "#b4c8da", transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.1 }));
   const eyeWhite = m(new THREE.MeshStandardMaterial({ color: "#f2ede6", roughness: 0.25 }));
   const iris = m(new THREE.MeshStandardMaterial({ color: "#3a2414", roughness: 0.3 }));
   const pupil = m(new THREE.MeshBasicMaterial({ color: "#050403" }));
   const glint = m(new THREE.MeshBasicMaterial({ color: "#ffffff" }));
-  const lips = m(new THREE.MeshPhysicalMaterial({ color: "#7a4536", roughness: 0.45, clearcoat: 0.3 }));
+  const lips = m(new THREE.MeshStandardMaterial({ color: "#7a4536", roughness: 0.45 }));
   const mouthIn = m(new THREE.MeshBasicMaterial({ color: "#2a0f0c" }));
   const teeth = m(new THREE.MeshStandardMaterial({ color: "#f3efe6", roughness: 0.3 }));
   const watchFace = m(new THREE.MeshStandardMaterial({ color: "#1d2b3c", roughness: 0.2, metalness: 0.4 }));
@@ -161,7 +159,7 @@ export function buildCharacter(): CharacterRig {
     if (pos) me.position.set(...pos);
     if (scale) me.scale.set(...scale);
     if (rot) me.rotation.set(...rot);
-    me.castShadow = true;
+    
     parent.add(me);
     return me;
   };
@@ -223,12 +221,12 @@ export function buildCharacter(): CharacterRig {
   mesh(g(new THREE.CylinderGeometry(0.047, 0.055, 0.12, 20)), skin, neck, [0, 0.02, 0.005]);
   const head = joint(neck, [0, 0.08, 0]);
   const R0 = 0.112;
-  const skull = mesh(g(sculptHead(new THREE.SphereGeometry(R0, 64, 48), R0)), skin, head, [0, 0.105, 0]);
+  const skull = mesh(g(sculptHead(new THREE.SphereGeometry(R0, 48, 36), R0)), skin, head, [0, 0.105, 0]);
   skull.name = "skull";
 
   // beard: lower shell (cheeks/sideburns) on the head, chin part on the jaw
   const beardShell = (thetaStart: number, thetaLen: number) =>
-    g(noisify(sculptHead(new THREE.SphereGeometry(R0 * 1.035, 56, 30, -0.25, Math.PI + 0.5, thetaStart, thetaLen), R0 * 1.035), 0.0016, 140));
+    g(noisify(sculptHead(new THREE.SphereGeometry(R0 * 1.035, 40, 24, -0.25, Math.PI + 0.5, thetaStart, thetaLen), R0 * 1.035), 0.0016, 140));
   // Cheek beard with a speckled, hair-like upper edge instead of a hard line.
   const cheekMask = stubbleMask(Math.PI * 0.55, Math.PI * 0.63);
   const beardSoft = m(new THREE.MeshStandardMaterial({ color: "#241810", roughness: 0.95, side: THREE.DoubleSide, alphaMap: cheekMask, alphaTest: 0.5 }));
@@ -245,15 +243,12 @@ export function buildCharacter(): CharacterRig {
   mesh(capsule(0.0055, 0.028, 4, 12), lips, head, [0, 0.051, 0.111], undefined, [0, 0, Math.PI / 2]);
   mesh(capsule(0.0062, 0.026, 4, 12), lips, jaw, [0, -0.044, 0.122], undefined, [0, 0, Math.PI / 2]);
   const corners = [1, -1].map((s) => {
-    const c = joint(head, [0.017 * s, 0.048, 0.108]);
-    mesh(sphere(0.0045, 10, 8), lips, c);
-    return c;
+    // Rig point only (drives the smile) — no visible mesh.
+    return joint(head, [0.017 * s, 0.048, 0.108]);
   });
   // cheeks lift with a smile
   const cheeks = [1, -1].map((s) => {
-    const c = joint(head, [0.045 * s, 0.078, 0.092]);
-    mesh(sphere(0.014, 14, 10), skin, c, [0, 0, -0.004], [1, 0.7, 0.5]);
-    return c;
+    return joint(head, [0.045 * s, 0.078, 0.092]);
   });
 
   // hair: crown, sides/back, quiff

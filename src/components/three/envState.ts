@@ -11,6 +11,12 @@ export const envState = {
   sceneFloat: 0,
 };
 
+/**
+ * One shared light that travels with the camera from stage to stage. Keeping
+ * the number of lights constant means shaders never recompile mid-journey.
+ */
+export const stageLight = { color: new THREE.Color(SCENES[0].accent) };
+
 /** What the character brain decided this frame (also drives a GLB avatar). */
 export const charState = {
   position: new THREE.Vector3(),

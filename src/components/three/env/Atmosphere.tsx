@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { charState, envState } from "../envState";
+import { charState, envState, stageLight } from "../envState";
+import { SCENES } from "@/config/scenes";
 
 const WHITE = new THREE.Color("#ffffff");
+const TMP = new THREE.Vector3();
 
 /** Fog, background and the character-following light rig. */
 export default function Atmosphere({ shadows }: { shadows: boolean }) {
@@ -13,6 +15,7 @@ export default function Atmosphere({ shadows }: { shadows: boolean }) {
   const rim = useRef<THREE.PointLight>(null);
   const fill = useRef<THREE.PointLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
+  const stage = useRef<THREE.PointLight>(null);
   const bg = useMemo(() => new THREE.Color(), []);
 
   useEffect(() => {
@@ -43,6 +46,12 @@ export default function Atmosphere({ shadows }: { shadows: boolean }) {
       fill.current.color.copy(envState.accent).lerp(WHITE, 0.6);
     }
     if (hemi.current) hemi.current.groundColor.copy(envState.accent).multiplyScalar(0.25);
+    if (stage.current) {
+      const idx = Math.min(SCENES.length - 1, Math.round(envState.sceneFloat));
+      if (idx !== 4) stageLight.color.lerp(envState.accent, 0.05);
+      stage.current.color.copy(stageLight.color);
+      stage.current.position.lerp(TMP.set(0.5, 4.5, SCENES[idx].z + 3), 0.06);
+    }
   }, -1);
 
   return (
@@ -64,6 +73,8 @@ export default function Atmosphere({ shadows }: { shadows: boolean }) {
       />
       <pointLight ref={rim} intensity={18} distance={9} decay={1.8} />
       <pointLight ref={fill} intensity={3} distance={8} decay={2} />
+      {/* The one stage light — replaces per-stage lights so shaders never recompile. */}
+      <pointLight ref={stage} intensity={22} distance={24} decay={1.4} position={[0.5, 4.5, 3]} />
     </>
   );
 }

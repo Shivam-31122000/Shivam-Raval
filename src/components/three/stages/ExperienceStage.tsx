@@ -86,7 +86,6 @@ export default function ExperienceStage() {
       {journey.map((_, i) => (
         <Milestone key={i} index={i} />
       ))}
-      <pointLight position={[2, 4, -130]} color={BLUE} intensity={10} distance={30} decay={1.2} />
     </group>
   );
 }

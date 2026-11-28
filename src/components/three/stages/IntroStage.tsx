@@ -98,7 +98,6 @@ export default function IntroStage({ detail }: { detail: boolean }) {
       <LightRay position={[0, 5.6, 0]} rotation={[0, 0, 0]} color="#9bdcff" seed={1} />
       {detail && <LightRay position={[-2.6, 5.4, -2]} rotation={[0, 0, 0.32]} color="#6c8cff" seed={2} />}
       {detail && <LightRay position={[2.8, 5.4, -2.4]} rotation={[0, 0, -0.3]} color="#7dd3fc" seed={3} />}
-      <spotLight position={[0, 8, 0.5]} angle={0.42} penumbra={0.8} intensity={60} distance={14} color="#bfe6ff" />
 
       {/* Holographic halo behind the character */}
       <mesh position={[0, 2.2, -3.2]}>

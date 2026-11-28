@@ -14,13 +14,11 @@ import { playSfx, type SfxName } from "./sfx";
 export interface AudioPrefs {
   music: boolean;
   sfx: boolean;
-  /** The character's spoken greeting (browser speech synthesis). */
-  voice: boolean;
   volume: number;
 }
 
 const PREFS_KEY = "sr.audio";
-const DEFAULT_PREFS: AudioPrefs = { music: true, sfx: true, voice: true, volume: 0.7 };
+const DEFAULT_PREFS: AudioPrefs = { music: true, sfx: true, volume: 0.7 };
 
 function loadPrefs(): AudioPrefs {
   try {
@@ -30,7 +28,6 @@ function loadPrefs(): AudioPrefs {
     return {
       music: typeof p.music === "boolean" ? p.music : DEFAULT_PREFS.music,
       sfx: typeof p.sfx === "boolean" ? p.sfx : DEFAULT_PREFS.sfx,
-      voice: typeof p.voice === "boolean" ? p.voice : DEFAULT_PREFS.voice,
       volume: typeof p.volume === "number" ? Math.min(1, Math.max(0, p.volume)) : DEFAULT_PREFS.volume,
     };
   } catch {
@@ -100,14 +97,12 @@ class AudioEngine {
     if (!withSound) {
       this.prefs.music = false;
       this.prefs.sfx = false;
-      this.prefs.voice = false;
       this.emit();
       return;
     }
-    if (!this.prefs.music && !this.prefs.sfx && !this.prefs.voice) {
+    if (!this.prefs.music && !this.prefs.sfx) {
       this.prefs.music = true;
       this.prefs.sfx = true;
-      this.prefs.voice = true;
     }
     this.ensureGraph();
     this.started = true;
@@ -199,20 +194,6 @@ class AudioEngine {
     this.applyLevels();
     this.emit();
     if (on) this.play("toggle");
-  }
-
-  setVoiceEnabled(on: boolean) {
-    this.prefs.voice = on;
-    if (on) {
-      this.ensureGraph();
-      this.started = true;
-    }
-    this.emit();
-  }
-
-  /** True when the character may speak out loud. */
-  get canSpeak() {
-    return this.started && this.prefs.voice && typeof window !== "undefined" && "speechSynthesis" in window;
   }
 
   get volume() {

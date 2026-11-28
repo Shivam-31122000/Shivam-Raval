@@ -1,7 +1,6 @@
 import { Component, Suspense, lazy, useRef, useState, type ReactNode } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { PerformanceMonitor } from "@react-three/drei";
-import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
+import { PerformanceMonitor, Preload } from "@react-three/drei";
 import * as THREE from "three";
 import { QUALITY, type Quality } from "@/config/quality";
 import { PORTALS_Z, SCENES } from "@/config/scenes";
@@ -21,6 +20,7 @@ import ContactStage from "./stages/ContactStage";
 import { AVATAR_MODEL } from "@/config/avatar";
 
 const AvatarModel = lazy(() => import("./character/AvatarModel"));
+const Effects = lazy(() => import("./Effects"));
 
 /** Falls back to the procedural character if the GLB avatar fails to load. */
 class AvatarBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
@@ -108,13 +108,14 @@ export default function Experience({ quality, reducedMotion }: { quality: Exclud
           <ContactStage detail={q.detail} />
         </StageGate>
         <Guide />
+        {/* Compile every shader up front so moving between worlds never hitches. */}
+        <Preload all />
       </Suspense>
 
       {q.bloom && (
-        <EffectComposer multisampling={0}>
-          <Bloom mipmapBlur intensity={quality === "high" ? 0.9 : 0.7} luminanceThreshold={0.62} luminanceSmoothing={0.2} />
-          <Vignette eskil={false} offset={0.22} darkness={0.75} />
-        </EffectComposer>
+        <Suspense fallback={null}>
+          <Effects />
+        </Suspense>
       )}
     </Canvas>
   );

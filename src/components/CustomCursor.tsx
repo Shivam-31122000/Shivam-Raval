@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const CURSOR_TEXT = "SHIVAM RAVAL • ANDROID DEVELOPER • ";
+const CURSOR_TEXT = "SHIVAM RAVAL • SR. ANDROID DEVELOPER • ";
 const INTERACTIVE = "a, button, [role='button'], [role='radio'], input, label, summary";
 
 /** Signature rotating-text cursor; grows over anything clickable, including 3D objects. */
@@ -19,7 +19,7 @@ const CustomCursor = () => {
       CURSOR_TEXT.split("").forEach((char, i) => {
         const span = document.createElement("span");
         span.innerText = char;
-        span.style.transform = `rotate(${i * 10}deg)`;
+        span.style.transform = `rotate(${(i * 360) / CURSOR_TEXT.length}deg)`;
         textRef.current!.appendChild(span);
       });
     }

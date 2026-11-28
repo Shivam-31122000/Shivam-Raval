@@ -13,9 +13,9 @@ export interface QualitySettings {
 }
 
 export const QUALITY: Record<Exclude<Quality, "off">, QualitySettings> = {
-  high: { dpr: [1, 2], particles: 2600, bloom: true, shadows: true, antialias: true, detail: true },
-  balanced: { dpr: [1, 1.5], particles: 1300, bloom: true, shadows: false, antialias: true, detail: true },
-  performance: { dpr: [0.7, 1], particles: 500, bloom: false, shadows: false, antialias: false, detail: false },
+  high: { dpr: [1, 1.75], particles: 1600, bloom: true, shadows: false, antialias: true, detail: true },
+  balanced: { dpr: [0.9, 1.3], particles: 900, bloom: false, shadows: false, antialias: true, detail: true },
+  performance: { dpr: [0.65, 1], particles: 380, bloom: false, shadows: false, antialias: false, detail: false },
 };
 
 export const QUALITY_LABELS: Record<Quality, string> = {
@@ -40,16 +40,32 @@ export function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** GPU name, when the browser exposes it (used to pick a sensible default). */
+function gpuName(): string {
+  try {
+    const gl = document.createElement("canvas").getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+    const name = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return name;
+  } catch {
+    return "";
+  }
+}
+
 export function detectQuality(): Quality {
   const nav = navigator as Navigator & { deviceMemory?: number };
   const cores = nav.hardwareConcurrency || 4;
   const memory = nav.deviceMemory ?? 8;
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  const gpu = gpuName();
+  const strongGpu = /RTX|GTX 1[6-9]|GTX [2-9]\d|Radeon RX|Radeon Pro|Apple M\d|Arc A/i.test(gpu);
+  const weakGpu = /Intel\(R\) (UHD|HD) Graphics|Mali|Adreno \(TM\) [1-5]|PowerVR|SwiftShader|llvmpipe/i.test(gpu);
 
-  if (coarse || small) return cores >= 8 && memory >= 6 ? "balanced" : "performance";
-  if (cores >= 8 && memory >= 8) return "high";
-  if (cores <= 4 || memory <= 4) return "performance";
+  if (coarse || small) return strongGpu || (cores >= 8 && memory >= 8 && !weakGpu) ? "balanced" : "performance";
+  if (weakGpu || cores <= 4 || memory <= 4) return "performance";
+  if (strongGpu) return "high";
   return "balanced";
 }
 

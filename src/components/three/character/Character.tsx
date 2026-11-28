@@ -19,7 +19,7 @@ import { live } from "@/store/experience";
 import { angleDelta, clamp, damp, dampAngle, easeInOutCubic, smoothstep } from "../utils/math";
 import { audio } from "@/audio/audioEngine";
 import { charState } from "../envState";
-import { reactToHighFive } from "@/components/experience/greeting";
+import { reactToTap } from "@/components/experience/greeting";
 
 const ACTION_TO_GESTURE: Partial<Record<Action, GestureName>> = {
   wave: "wave",
@@ -465,14 +465,15 @@ export default function Character({ interactive = true, showBody = true }: { int
   });
 
   const onTap = (e: ThreeEvent<MouseEvent>) => {
-    if (!interactive) return;
+    if (!interactive || e.delta > 8) return;
     e.stopPropagation();
     const t = clock.elapsedTime;
     if (t - live.highFiveAt < HIGH_FIVE_DURATION * 0.8) return;
-    live.highFiveAt = t;
-    st.current.contactDone = false;
     audio.play("poke");
-    reactToHighFive();
+    if (reactToTap() === "highFive") {
+      live.highFiveAt = t;
+      st.current.contactDone = false;
+    }
   };
 
   return (

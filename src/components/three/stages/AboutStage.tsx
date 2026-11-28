@@ -104,8 +104,6 @@ export default function AboutStage({ detail }: { detail: boolean }) {
             <meshBasicMaterial map={code} toneMapped={false} />
           </mesh>
         </group>
-        {/* monitor glow on the character */}
-        <pointLight position={[0.3, 1.0, 0]} color="#9cc8ff" intensity={2.5} distance={2.2} />
         {/* mug */}
         <mesh position={[0.05, 0.81, 0.48]}>
           <cylinderGeometry args={[0.04, 0.035, 0.1, 16]} />
@@ -120,7 +118,6 @@ export default function AboutStage({ detail }: { detail: boolean }) {
           <cylinderGeometry args={[0.008, 0.008, 0.3, 8]} />
           <meshStandardMaterial color="#222" />
         </mesh>
-        <pointLight position={[-0.2, 1.1, -0.6]} color={WARM} intensity={6} distance={4} decay={1.8} />
       </group>
 
       {/* chair: seat under the character, backrest behind (+x) */}

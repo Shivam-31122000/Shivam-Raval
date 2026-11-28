@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MessageCircle, Music, Music2, Settings2, Sparkles, Volume1, VolumeX } from "lucide-react";
+import { Music, Music2, Settings2, Sparkles, Volume1, VolumeX } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { audio, useAudioPrefs } from "@/audio/useAudio";
@@ -77,21 +77,6 @@ export default function AudioDock() {
             <span className="mono w-9 text-right text-xs text-white/60">{Math.round(prefs.volume * 100)}</span>
           </div>
           <p className="mt-2 text-xs text-white/45">Music and effects are independent — mute either one with the buttons.</p>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={prefs.voice}
-            onClick={() => audio.setVoiceEnabled(!prefs.voice)}
-            className="mt-4 flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-2.5 text-sm hover:bg-white/10"
-          >
-            <span className="flex items-center gap-2">
-              <MessageCircle size={15} aria-hidden /> Character voice
-            </span>
-            <span className={`h-5 w-9 rounded-full p-0.5 transition-colors ${prefs.voice ? "accent-bg" : "bg-white/20"}`}>
-              <span className={`block h-4 w-4 rounded-full bg-white transition-transform ${prefs.voice ? "translate-x-4" : ""}`} />
-            </span>
-          </button>
-
           <p className="eyebrow mb-3 mt-6">Visual quality</p>
           <div className="grid gap-1.5" role="radiogroup" aria-label="Visual quality">
             {(["high", "balanced", "performance", "off"] as Quality[]).map((q) => {

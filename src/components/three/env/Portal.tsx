@@ -95,7 +95,6 @@ export default function Portal({ position, radius = 3.2, color, fadeNear = 7, in
       <mesh material={material}>
         <circleGeometry args={[radius * 0.99, 64]} />
       </mesh>
-      <pointLight color={color} intensity={6 * intensity} distance={14} decay={1.6} />
     </group>
   );
 }

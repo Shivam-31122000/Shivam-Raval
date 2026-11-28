@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { Volume2, VolumeX } from "lucide-react";
 import { audio } from "@/audio/audioEngine";
-import { primeSpeech } from "@/audio/speech";
 import { skipGreeting } from "./greeting";
 import { live, setUi, useUi } from "@/store/experience";
 import { lockScroll } from "@/lib/scroll";
@@ -82,7 +81,6 @@ export default function LoadingGate({ ready }: { ready: boolean }) {
   const enter = (withSound: boolean | null) => {
     if (leaving.current) return;
     leaving.current = true;
-    if (withSound) primeSpeech();
     if (withSound !== null) audio.start(withSound);
     audio.play("enter");
     setUi({ entered: true });
@@ -206,16 +204,16 @@ export default function LoadingGate({ ready }: { ready: boolean }) {
             </span>
           </p>
 
-          <div className={`mt-5 flex flex-col gap-3 transition-all duration-700 sm:flex-row ${done ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-2 opacity-0"}`}>
-            <button ref={primary} type="button" className="btn-primary !bg-[#3ddc84] ![box-shadow:0_0_40px_-8px_#3ddc84]" onClick={() => enter(true)} disabled={!done}>
-              <Volume2 size={16} aria-hidden /> Meet me — with sound
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <button ref={primary} type="button" className="btn-primary !bg-[#3ddc84] ![box-shadow:0_0_40px_-8px_#3ddc84]" onClick={() => enter(true)}>
+              <Volume2 size={16} aria-hidden /> Enter with music
             </button>
-            <button type="button" className="btn-ghost" onClick={() => enter(false)} disabled={!done}>
+            <button type="button" className="btn-ghost" onClick={() => enter(false)}>
               <VolumeX size={16} aria-hidden /> Enter silently
             </button>
           </div>
-          <p className={`mt-3 text-xs text-white/40 transition-opacity duration-700 ${done ? "opacity-100" : "opacity-0"}`}>
-            I&apos;ll say hello. Music, effects and voice can be changed any time.
+          <p className="mt-3 text-xs text-white/40">
+            {done ? "Ready." : "You can enter now — the 3D world fades in as it finishes loading."} Music and effects can be changed any time.
           </p>
           <button
             type="button"

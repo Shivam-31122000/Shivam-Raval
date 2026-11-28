@@ -118,7 +118,6 @@ export default function SkillsStage({ detail }: { detail: boolean }) {
           </mesh>
         )}
       </group>
-      <pointLight position={CORE} color="#3ddc84" intensity={20} distance={16} decay={1.5} />
 
       {rings.map((r, i) => (
         <group key={i} position={CORE} rotation={r.tilt}>

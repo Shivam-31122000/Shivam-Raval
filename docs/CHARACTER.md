@@ -51,8 +51,9 @@ Use even, diffuse light (overcast daylight or a softbox), a plain background, an
 
 ## Interactions
 
-- **Greeting:** after walking in, the character introduces himself in a speech bubble, with
-  gestures and lip movement, and speaks the lines with the browser's voice when sound and voice
-  are on. Scrolling, or the bubble's Skip button, ends it.
-- **High five:** tap or click the character.
-- **Entry screen:** scrolling or swiping down skips straight into the site.
+- **Arrival:** after walking in, the character stands in a "Follow me — let's go!" stance (text only, no voice).
+- **First tap or click:** he introduces himself with a hand on his chest, and a card shows the profile photo with "Hi! I'm Shivam Raval — Sr. Android Developer."
+- **More taps:** a high five with a clap sound, sparks and a small camera shake.
+- **Drag** (or swipe sideways on touch) to look around. The view resists at the edges and springs back after a moment.
+- **Pinch** (or Ctrl/⌘ + scroll, or a trackpad pinch) to zoom.
+- **Scroll** to travel through the story. Scrolling on the entry screen skips straight in.

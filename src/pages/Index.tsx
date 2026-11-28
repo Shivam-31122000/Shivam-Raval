@@ -3,6 +3,7 @@ import CustomCursor from "@/components/CustomCursor";
 import ScrollController from "@/components/animation/ScrollController";
 import LoadingGate from "@/components/experience/LoadingGate";
 import SpeechBubble from "@/components/experience/SpeechBubble";
+import GestureHint from "@/components/experience/GestureHint";
 import TopNav from "@/components/navigation/TopNav";
 import SceneRail from "@/components/navigation/SceneRail";
 import AudioDock from "@/components/audio/AudioDock";
@@ -102,6 +103,7 @@ const Index = () => {
       <SceneRail />
       <AudioDock />
       <SpeechBubble enabled={immersive} />
+      <GestureHint enabled={immersive} />
 
       <main
         id="main"

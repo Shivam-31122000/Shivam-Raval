@@ -45,7 +45,6 @@ export default function ContactStage({ detail }: { detail: boolean }) {
         <ringGeometry args={[0.9, 0.96, 64]} />
         <meshBasicMaterial color={new THREE.Color("#3ddc84").multiplyScalar(2.2)} toneMapped={false} />
       </mesh>
-      <pointLight position={[0, 3, -272]} color="#9fffc8" intensity={30} distance={22} decay={1.3} />
     </group>
   );
 }

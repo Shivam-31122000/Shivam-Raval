@@ -151,7 +151,6 @@ export default function AchievementsStage({ detail }: { detail: boolean }) {
         />
       ))}
       {detail && <Confetti count={220} />}
-      <pointLight position={[0, 5, -229]} color={GOLD} intensity={14} distance={16} />
       <mesh position={[0, 0.02, -227]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.0, 1.06, 64]} />
         <meshBasicMaterial color={new THREE.Color(GOLD).multiplyScalar(2)} toneMapped={false} />
